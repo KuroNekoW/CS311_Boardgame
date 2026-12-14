@@ -1,0 +1,72 @@
+# Roadmap dự án Board Game Rules RAG
+
+Tài liệu này là checklist từ khởi động đến vận hành chatbot RAG trả lời câu hỏi luật board game và phân tích tình huống tranh cãi. Kiến trúc mục tiêu kế thừa cách chia module trong `PROJECT_STRUCTURE.md`, nhưng toàn bộ thuật ngữ, dữ liệu và tiêu chí phải phù hợp với board game. Các mục chưa được kiểm chứng đều để mở; chỉ đánh dấu hoàn thành khi có thay đổi và bằng chứng kiểm tra tương ứng.
+
+## Hiện trạng đã biết
+
+- Checkout có dữ liệu tại `data/processed/` và tài liệu; chưa có mã nguồn ứng dụng, cấu hình dependency hay bộ test.
+- Crawl gốc ghi 574 tài liệu; sau chuẩn hóa có 571 tài liệu hoạt động và 3 bản cách ly. Xem `DATA_AUDIT.md`.
+- Crawl report gốc ghi 7 cảnh báo và 2 lỗi; đã phân loại trong `DATA_AUDIT.md`, các tài liệu không dùng được đã được bỏ qua/cách ly.
+- Tất cả URL trong manifest thuộc một site tham khảo bên thứ ba; nguồn chính thức và quyền sử dụng chưa được xác minh.
+
+Trạng thái: `[x]` hoàn thành và đã kiểm tra; `[~]` đã làm một phần, còn việc cụ thể ghi kèm; `[ ]` chưa bắt đầu.
+
+## Checklist A–Z
+
+- [x] **A — Chốt mục tiêu và phạm vi:** xác định nhóm người dùng, câu hỏi MVP, tiếng Việt mặc định, citation, hành vi khi thiếu edition/nguồn và giới hạn; xem `PRODUCT_SCOPE.md`.
+- [x] **B — Quy định nguồn và quyền sử dụng:** chính sách đồ án nội bộ, phân cấp nguồn, provenance và trạng thái `pending_review` được áp dụng; xem `SOURCE_POLICY.md`. Chưa xác minh quyền để tái phân phối corpus thô.
+- [x] **C — Kiểm kê corpus:** phân loại 7 cảnh báo/2 lỗi, loại trang lỗi/thiếu và cách ly tài liệu hỏng/không có nội dung luật; xem `DATA_AUDIT.md`.
+- [x] **D — Thiết kế schema:** ghi rõ hợp đồng manifest/game metadata, enum, trường provenance và quy ước đường dẫn; schema v1 đã được áp dụng vào corpus hiện tại. Xem `DATA_SCHEMA.md`.
+- [x] **E — Chuẩn hóa dữ liệu:** chuẩn hóa 571 tài liệu hoạt động và metadata schema v1 bằng `scripts/normalize_corpus.py`; 3 tài liệu được giữ riêng trong quarantine, xem `DATA_AUDIT.md`.
+- [x] **F — Xây ingestion có thể chạy lại:** `scripts/ingest_corpus.py` nhập bundle cục bộ, preview trước khi ghi, phát hiện trùng lặp/thay đổi, lưu log và archive bản cũ khi update; xem `INGESTION.md`. CLI đã được kiểm tra; chưa có bundle nguồn mới để chạy ingest thực tế.
+- [x] **G — Trích xuất cấu trúc luật:** core tại `src/boardgame_rag/structure/` (model, extractor, public API); `scripts/extract_structure.py` là CLI wrapper. Tách section theo heading, gắn nhãn heuristic và giữ Markdown; xem `STRUCTURE_EXTRACTION.md`.
+- [x] **H — Thiết kế chunking:** core/config/model tại `src/boardgame_rag/chunking/`; `scripts/chunk_sections.py` là CLI wrapper. Chia section-aware, giữ block/metadata, có overlap và oversize policy; xem `CHUNKING.md`. Script chưa chạy theo yêu cầu người dùng.
+- [ ] **I — Phân loại truy vấn:** nhận diện game, phiên bản, expansion, giai đoạn chơi và ý định như hỏi luật, so sánh luật, setup hay tình huống tranh chấp.
+- [ ] **J — Dựng kho truy hồi:** lập chỉ mục vector và metadata; lưu văn bản chuẩn trong kho tra cứu; hỗ trợ lọc chính xác theo game/edition/expansion.
+- [ ] **K — Tối ưu retrieval:** kết hợp tìm kiếm từ khóa và vector, hợp nhất/rerank; kiểm tra khả năng xử lý thuật ngữ, tên lá bài và câu hỏi diễn đạt khác nguyên văn.
+- [ ] **L — Dựng ngữ cảnh trả lời:** chọn các chunk liên quan, khử trùng lặp, bổ sung phần luật liền kề và ưu tiên nguồn phù hợp theo thẩm quyền/phiên bản.
+- [ ] **M — Sinh câu trả lời có căn cứ:** yêu cầu mô hình chỉ kết luận từ ngữ cảnh, nêu điều kiện áp dụng và gắn citation tới tài liệu/đoạn luật.
+- [ ] **N — Xử lý tranh chấp và bất định:** tách rõ luật được viết rõ, suy luận từ luật và cách chơi cộng đồng; trình bày cách hiểu khác nhau khi có căn cứ, hỏi lại khi thiếu edition, từ chối bịa ruling.
+- [ ] **O — Guardrails và bảo mật:** giới hạn đầu vào/đầu ra, xử lý prompt injection trong tài liệu truy hồi, bảo vệ secrets, rate limit và kiểm soát log dữ liệu nhạy cảm.
+- [ ] **P — Quản lý hội thoại:** lưu session tối thiểu cần thiết; dùng lịch sử để hiểu tham chiếu game/tình huống nhưng không trộn luật của phiên bản khác.
+- [ ] **Q — Xây API backend:** tạo FastAPI app, schemas, health/chat/source endpoints, streaming nếu cần, dependency lifecycle và xử lý lỗi có cấu trúc.
+- [ ] **R — Xây frontend:** giao diện Next.js để chọn game/edition, hỏi đáp, xem nguồn, báo câu trả lời chưa đúng và hiển thị rõ mức độ chắc chắn.
+- [ ] **S — Tạo bộ câu hỏi đánh giá:** thu thập câu hỏi thật, câu hỏi paraphrase, tình huống ranh giới, câu hỏi thiếu thông tin và truy vấn không có nguồn; gán đáp án và nguồn chuẩn.
+- [ ] **T — Định nghĩa đánh giá RAG:** đo recall/precision retrieval, độ đúng/đủ câu trả lời, tính đúng citation, groundedness, khả năng abstain và latency; đặt ngưỡng MVP.
+- [ ] **U — Kiểm thử tự động:** unit test cho ingestion/chunking/retrieval/generation; integration test API và test hồi quy trên bộ đánh giá; cố định mẫu để so sánh thay đổi.
+- [ ] **V — Quan sát và debug:** log request ID, truy vấn chuẩn hóa, nguồn được lấy, thời gian từng bước và lỗi; tạo chế độ debug nội bộ không lộ dữ liệu nhạy cảm.
+- [ ] **W — Đóng gói chạy local:** cấu hình Python/frontend/Qdrant bằng dependency files và Docker Compose; cung cấp `.env.example`, health checks và dữ liệu mẫu.
+- [~] **X — Hoàn thiện tài liệu:** README giới thiệu phạm vi, cấu trúc và trạng thái hiện tại đã có; còn bổ sung hướng dẫn cài đặt/chạy ứng dụng, quy trình đánh giá và xử lý sự cố khi các thành phần tương ứng được triển khai.
+- [ ] **Y — Pilot và cải tiến:** thử với người chơi, ghi nhận câu sai/thiếu nguồn, phân loại nguyên nhân và cập nhật corpus, retrieval hoặc prompt; chạy lại đánh giá hồi quy.
+- [ ] **Z — Sẵn sàng phát hành và vận hành:** chốt phạm vi MVP, kiểm tra chất lượng/hiệu năng, backup và cập nhật index, theo dõi lỗi, quy trình rollback và kế hoạch mở rộng game.
+
+## Thứ tự ưu tiên đề xuất
+
+1. **Nền tảng dữ liệu:** A–E; xác minh corpus và nguồn trước khi làm chỉ mục.
+2. **MVP RAG:** F–N và S–T; ưu tiên một nhóm game đại diện, citation rõ và hành vi an toàn khi luật mơ hồ.
+3. **Sản phẩm dùng được:** O–R, U–X; hoàn thiện bảo mật, API, UI, kiểm thử và hướng dẫn chạy.
+4. **Phát hành:** Y–Z; pilot, xử lý lỗi thực tế rồi mới mở rộng corpus/người dùng.
+
+## Cách cập nhật checklist
+
+Trước mỗi yêu cầu công việc, đọc mục liên quan và các phụ thuộc trong file này, rồi chọn hạng mục cần xử lý. Sau khi làm, cập nhật trạng thái hoặc ghi chú ngắn kèm đường dẫn/bằng chứng; không đánh dấu hoàn tất nếu chưa kiểm tra đầu ra. Nếu yêu cầu mới chưa có trong A–Z, thêm mục phù hợp và giữ roadmap đồng bộ với kiến trúc thực tế.
+
+## Change log
+
+Ghi một dòng cho mỗi yêu cầu đã thực hiện, kể cả thay đổi tài liệu. Nêu ngày, nội dung thay đổi và mã mục A–Z liên quan; nếu chưa liên quan mục nào, ghi `khác` và thêm mục roadmap khi cần. Chỉ ghi việc đã thực sự hoàn thành.
+
+| Ngày | Thay đổi | Mục roadmap |
+|---|---|---|
+| 2026-12-14 | Tạo roadmap A–Z cho chatbot RAG luật board game; ghi nhận hiện trạng và vấn đề cần xác minh trong corpus. | A–Z (kế hoạch ban đầu) |
+| 2026-12-14 | Cập nhật `AGENTS.md` để yêu cầu đọc roadmap và theo dõi trạng thái khi xử lý yêu cầu. | Quy tắc cập nhật checklist |
+| 2026-12-14 | Thêm changelog và yêu cầu ghi lại mỗi yêu cầu đã hoàn tất, kể cả thay đổi tài liệu. | Change log; Quy tắc cập nhật checklist |
+| 2026-12-14 | Thực hiện A–E: chốt phạm vi MVP, chính sách nguồn, audit corpus, thiết kế schema và xác minh đường dẫn `data/processed`; ghi các việc dữ liệu còn treo. | A–E |
+| 2026-12-14 | Bỏ qua URL không thu thập được, cách ly 3 tài liệu lỗi/không phù hợp, sửa các chuỗi mojibake có thể phục hồi và migrate corpus hoạt động sang schema v1. | B, C, E |
+| 2026-12-14 | Kiểm tra lại mục E: schema, front matter, đường dẫn, metrics, hash, UTF-8/LF và các dấu lỗi mã hóa; không phát hiện lỗi còn lại trong 571 tài liệu hoạt động. | E |
+| 2026-12-14 | Xây CLI ingestion bundle cục bộ với preview/apply, phát hiện duplicate/conflict, archive version trước khi thay đổi, và ghi ingestion log; bổ sung quy trình sử dụng. | F |
+| 2026-12-14 | Tạo extractor cấu trúc cho 571 tài liệu hoạt động; xuất sections kèm heading path, line range, features, heuristic rule markers và metadata provenance. | G |
+| 2026-12-14 | Thiết kế chunking theo section/block, thêm script có giới hạn và overlap cấu hình được, giữ bảng/list và ghi nhận chunk oversize; để người dùng tự chạy. | H |
+| 2026-12-14 | Tách logic trích xuất cấu trúc và chunking vào `src/boardgame_rag/`, thêm model/config và API export qua `__init__.py`; giữ scripts làm CLI wrapper, cập nhật sơ đồ kiến trúc. Không chạy pipeline chunking. | G, H, kiến trúc |
+| 2026-12-14 | Tạo `src/boardgame_rag/config.py` làm nguồn cấu hình tập trung cho đường dẫn corpus/artifact và mặc định chunking; nối các module hiện có vào cấu hình và quy định cách dùng trong AGENTS.md. | H, kiến trúc |
+| 2026-12-14 | Sửa lỗi khởi tạo `ChunkingConfig`: bỏ validator tham chiếu thuộc tính `chars_per_token` đã chuyển sang cấu hình tập trung và dùng ngưỡng tối thiểu từ `config.py`. Chưa chạy chunking. | H |
+| 2026-12-14 | Tạo README tiếng Việt giới thiệu mục tiêu, corpus, artifact structure/chunks hiện có và các thành phần chatbot chưa triển khai; cập nhật mục X thành đang thực hiện. | X |

@@ -17,6 +17,18 @@ MANIFEST_PATH = PROCESSED_DATA_DIR / "manifest.jsonl"
 GAMES_METADATA_PATH = PROCESSED_DATA_DIR / "games_metadata.jsonl"
 CHUNKS_PATH = PROCESSED_DATA_DIR / "chunks.jsonl"
 CHUNK_REPORT_PATH = PROCESSED_DATA_DIR / "chunk_report.json"
+QDRANT_URL = "http://localhost:6333"
+QDRANT_COLLECTION = "boardgame_chunks"
+QDRANT_TIMEOUT_SECONDS = 30
+QDRANT_UPSERT_BATCH_SIZE = 128
+# Retrieve this many candidates per method before reciprocal-rank fusion.
+RETRIEVAL_CANDIDATE_LIMIT = 50
+RETRIEVAL_RRF_K = 60
+RETRIEVAL_BM25_K1 = 1.5
+RETRIEVAL_BM25_B = 0.75
+CONTEXT_MAX_CHARS = 12_000
+CONTEXT_NEIGHBOR_WINDOW = 1
+CONTEXT_NEIGHBOR_SCORE_FACTOR = 0.7
 
 DEFAULT_USER_LANGUAGE = "vi"
 DEFAULT_SEARCH_LANGUAGE = "en"
@@ -31,9 +43,19 @@ QUERY_REWRITE_CONTEXT_SIZE = 4096
 QUERY_REWRITE_MAX_OUTPUT_TOKENS = 256
 QUERY_REWRITE_TEMPERATURE = 0.0
 
-# Chunking uses a temporary character-based estimate until an embedding model
-# and its tokenizer are selected.
-CHUNK_MAX_TOKENS = 500
+# English dense retrieval with a quality/speed balance. Embed English corpus
+# chunks directly; prefix translated user queries with the BGE instruction.
+EMBEDDING_MODEL_NAME = "BAAI/bge-base-en-v1.5"
+EMBEDDING_DIMENSION = 768
+EMBEDDING_MAX_SEQUENCE_LENGTH = 512
+EMBEDDING_DEVICE = None  # Let Sentence Transformers choose CUDA or CPU.
+EMBEDDING_BATCH_SIZE = 32
+EMBEDDING_NORMALIZE = True
+EMBEDDING_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+
+# Chunking uses the selected embedding tokenizer and leaves margin below 512.
+CHUNK_MAX_TOKENS = 480
 CHUNK_OVERLAP_TOKENS = 80
+# Approximation fallback for direct library use before configuring a tokenizer.
 CHUNK_CHARS_PER_TOKEN = 4
 CHUNK_MIN_TOKENS = 50

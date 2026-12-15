@@ -5,18 +5,18 @@
 ## Quy tắc chia
 
 - Chia trong từng section, không gộp qua document hoặc heading boundary. Mỗi chunk nhận context prefix gồm tên game, tài liệu và heading path để có thể đứng riêng khi retrieval.
-- Gom các block Markdown liền kề đến mục tiêu mặc định **500 token ước lượng**, overlap mặc định **80 token ước lượng**. Overlap chỉ lấy lại các block trọn vẹn ở ranh giới chunk và chỉ trong cùng section.
-- Giữ paragraph cùng nhau; nếu quá dài, tách ở ranh giới câu. Giữ list item và các dòng con đi cùng nhau; bảng quá lớn được chia theo hàng và lặp lại header. Không cắt hàng bảng hoặc âm thầm bỏ nội dung.
-- Nếu một block không thể chia mà vẫn vượt giới hạn, giữ nó thành chunk oversize và ghi lý do trong chunk/report.
+- Dùng tokenizer của `BAAI/bge-base-en-v1.5` để đếm thật, mục tiêu mặc định **480 token** (dưới giới hạn model 512 để chừa khoảng an toàn), overlap **80 token**. Overlap chỉ lấy lại các block trọn vẹn ở ranh giới chunk và chỉ trong cùng section.
+- Giữ paragraph cùng nhau; nếu quá dài, tách ở ranh giới câu. Giữ list item và các dòng con đi cùng nhau; bảng quá lớn được chia theo hàng và lặp lại header. Nếu một hàng đơn lẻ vẫn quá dài, tách hàng theo từ để bảo đảm giới hạn và giữ nội dung.
+- Nếu một paragraph, list item, bảng hoặc block khác vẫn vượt giới hạn sau khi chia theo cấu trúc, tách tiếp theo dòng/từ để không tạo chunk vượt giới hạn tokenizer; giữ lại nội dung và line range nguồn.
 - Gắn lại metadata nguồn/game/edition/expansion, document và section ID, heading path, source line range, marker heuristic và content hashes vào từng chunk.
 
 ## Ước lượng kích thước
 
-Chưa chọn embedding model/tokenizer, nên script tạm ước lượng `ceil(số ký tự / 4)`. Đây không phải token count chính xác. Trước khi dùng index thật, thay estimator bằng tokenizer của embedding model và điều chỉnh 500/80 dựa trên retrieval evaluation. Các marker điều kiện/ngoại lệ từ G vẫn là gợi ý heuristic.
+Chunker tải tokenizer đã chọn từ Hugging Face cache (lần đầu cần tải model tokenizer) và đếm cùng special tokens như encoder. `CHUNK_CHARS_PER_TOKEN` chỉ là fallback khi hàm thư viện được gọi ngoài CLI mà chưa cấu hình tokenizer. Có thể điều chỉnh giới hạn/overlap trong `src/boardgame_rag/config.py`; các marker điều kiện/ngoại lệ từ G vẫn là gợi ý heuristic.
 
 ## Chạy thủ công
 
-Sau khi có `structured_sections.jsonl`, chạy từ repository root. Chỉnh default cấu hình trong `ChunkingConfig` hoặc truyền tham số CLI:
+Sau khi có `structured_sections.jsonl` và cài `requirements.txt`, chạy từ repository root. Chỉnh default cấu hình trong `config.py` hoặc truyền tham số CLI:
 
 ```powershell
 .venv\Scripts\python.exe scripts\chunk_sections.py

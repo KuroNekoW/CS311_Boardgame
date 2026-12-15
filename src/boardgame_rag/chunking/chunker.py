@@ -16,16 +16,20 @@ import uuid
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 from ..config import (
     CHUNK_CHARS_PER_TOKEN,
+    CHUNK_MAX_TOKENS,
     CHUNK_MIN_TOKENS,
     CHUNKS_PATH,
     CHUNK_REPORT_PATH,
     MANIFEST_PATH,
     PROCESSED_DATA_DIR,
     STRUCTURED_SECTIONS_PATH,
+    EMBEDDING_MODEL_NAME,
 )
 from .models import ChunkingConfig
 
@@ -34,6 +38,8 @@ LIST_ITEM = re.compile(r"^(\s*)(?:[-+*]|\d+[.)])\s+")
 FENCE = re.compile(r"^\s*(```+|~~~+)")
 TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$")
 SENTENCE_BOUNDARY = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'“(])")
+_TOKENIZER: Any = None
+_TOKENIZER_DESCRIPTION = "ceil(character count/4) approximation"
 
 
 @dataclass(frozen=True)
@@ -67,8 +73,11 @@ def atomic_write(path: Path, content: bytes) -> None:
     temporary.replace(path)
 
 
+@lru_cache(maxsize=16384)
 def estimate_tokens(text: str) -> int:
-    """Approximate tokens as one per four Unicode characters; replace per model later."""
+    """Count target-model tokens when configured; otherwise use a rough fallback."""
+    if _TOKENIZER is not None:
+        return len(_TOKENIZER(text, add_special_tokens=True, truncation=False)["input_ids"])
     return math.ceil(len(text) / CHUNK_CHARS_PER_TOKEN) if text else 0
 
 
@@ -263,6 +272,71 @@ def split_table(atom: Atom, prefix: str, maximum: int) -> list[Atom]:
     return result
 
 
+def split_oversize_atom(atom: Atom, prefix: str, maximum: int) -> list[Atom]:
+    """Split any remaining indivisible block at whitespace/token-safe boundaries."""
+    fragments: list[str] = []
+    current_lines: list[str] = []
+
+    def fits(text: str) -> bool:
+        return estimate_tokens(prefix + "\n\n" + text) <= maximum
+
+    def flush_lines() -> None:
+        nonlocal current_lines
+        if current_lines:
+            fragments.append("\n".join(current_lines))
+            current_lines = []
+
+    for line in atom.text.splitlines() or [atom.text]:
+        candidate = "\n".join(current_lines + [line])
+        if fits(candidate):
+            current_lines.append(line)
+            continue
+        flush_lines()
+        if fits(line):
+            current_lines = [line]
+            continue
+
+        words = line.split()
+        word_group: list[str] = []
+        for word in words:
+            candidate = " ".join(word_group + [word])
+            if fits(candidate):
+                word_group.append(word)
+                continue
+            if word_group:
+                fragments.append(" ".join(word_group))
+                word_group = []
+            if fits(word):
+                word_group = [word]
+                continue
+
+            # Handle a pathological URL/token with no whitespace by cutting it
+            # into the largest character slices that still fit the model limit.
+            remaining = word
+            while remaining:
+                low, high, best = 1, len(remaining), 0
+                while low <= high:
+                    middle = (low + high) // 2
+                    if fits(remaining[:middle]):
+                        best = middle
+                        low = middle + 1
+                    else:
+                        high = middle - 1
+                if not best:
+                    raise ValueError("Chunk context prefix alone exceeds the tokenizer limit")
+                fragments.append(remaining[:best])
+                remaining = remaining[best:]
+        if word_group:
+            fragments.append(" ".join(word_group))
+
+    flush_lines()
+    return [
+        Atom(fragment, atom.kind, atom.line_start, atom.line_end)
+        for fragment in fragments
+        if fragment
+    ]
+
+
 def make_atoms(section: dict, prefix: str, maximum: int) -> list[Atom]:
     source_line_start = section.get("content_line_start")
     if source_line_start is None:
@@ -281,7 +355,13 @@ def make_atoms(section: dict, prefix: str, maximum: int) -> list[Atom]:
         else:
             # Keep code and quoted rule blocks intact when possible; mark an indivisible oversize block.
             result.append(Atom(atom.text, atom.kind, atom.line_start, atom.line_end, f"indivisible_{atom.kind}"))
-    return result
+    bounded: list[Atom] = []
+    for atom in result:
+        if atom_cost(atom, prefix) <= maximum:
+            bounded.append(atom)
+        else:
+            bounded.extend(split_oversize_atom(atom, prefix, maximum))
+    return bounded
 
 
 def section_prefix(section: dict) -> str:
@@ -347,7 +427,7 @@ def pack_section(section: dict, source_file_path: str | None, doc_hash: str | No
             "overlap_from_previous": has_overlap,
             "overlap_source_lines": overlap_lines or [],
             "token_estimate": estimate_tokens(full_text),
-            "token_estimator": "ceil(characters/4); replace with target model tokenizer before production",
+            "token_estimator": _TOKENIZER_DESCRIPTION,
             "max_tokens": maximum,
             "oversize": estimate_tokens(full_text) > maximum,
             "oversize_reasons": sorted({item.oversize_reason for item in items if item.oversize_reason}),
@@ -403,6 +483,7 @@ def pack_section(section: dict, source_file_path: str | None, doc_hash: str | No
 
 
 def main() -> int:
+    global _TOKENIZER, _TOKENIZER_DESCRIPTION
     parser = argparse.ArgumentParser(description=__doc__)
     defaults = ChunkingConfig()
     parser.add_argument("--input", type=Path, default=STRUCTURED_SECTIONS_PATH)
@@ -425,6 +506,19 @@ def main() -> int:
         raise FileNotFoundError("Run structure extraction first and ensure the active manifest exists.")
     if not output_path.is_relative_to(processed_root) or not report_path.is_relative_to(processed_root):
         raise ValueError("Chunk output and report must stay under data/processed")
+
+    try:
+        from transformers import AutoTokenizer
+    except ImportError as exc:
+        raise RuntimeError(
+            "Install requirements.txt to chunk against the embedding model tokenizer."
+        ) from exc
+    _TOKENIZER = AutoTokenizer.from_pretrained(EMBEDDING_MODEL_NAME)
+    # Keep validation untruncated and silence HF's warning for intentional
+    # preflight checks; the model limit is enforced by our chunker below.
+    _TOKENIZER.model_max_length = max(1_000_000, CHUNK_MAX_TOKENS)
+    _TOKENIZER_DESCRIPTION = f"{EMBEDDING_MODEL_NAME} tokenizer"
+    estimate_tokens.cache_clear()
 
     sections = read_jsonl(sections_path)
     manifest = read_jsonl(manifest_path)
@@ -454,16 +548,15 @@ def main() -> int:
         "chunks_written": len(chunks),
         "max_tokens": args.max_tokens,
         "overlap_tokens": args.overlap_tokens,
-        "token_estimator": "ceil(character count/4), approximate only",
+        "token_estimator": _TOKENIZER_DESCRIPTION,
         "chunks_over_limit": sum(chunk["oversize"] for chunk in chunks),
         "oversize_reasons": dict(Counter(reason for chunk in chunks for reason in chunk["oversize_reasons"])),
         "chunk_types": dict(Counter(chunk_type for chunk in chunks for chunk_type in chunk["block_types"])),
         "output_file": output_path.relative_to(repo_root).as_posix(),
         "notes": [
             "Chunks never cross source documents or extracted sections.",
-            "Lists remain item-aligned; table chunks repeat the table header.",
-            "Oversize indivisible units are retained and reported instead of silently truncated.",
-            "Use a model-specific tokenizer and review expansion metadata before production retrieval.",
+            "Lists remain item-aligned where possible; tables repeat headers when split by rows.",
+            "Any remaining long block is split to fit the model tokenizer; no chunk is intentionally truncated.",
         ],
     }
     atomic_write(report_path, (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

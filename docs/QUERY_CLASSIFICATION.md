@@ -12,22 +12,22 @@
 
 Adapter `llama_cpp_adapter.py` nạp file GGUF trong tiến trình Python bằng `llama-cpp-python`; không cần cài Ollama hay đăng ký model. Đặt `Qwen3-4B-Q4_K_M.gguf` vào `models/` (thư mục này không được Git theo dõi). Đường dẫn, context và các tham số rewrite tập trung trong `src/boardgame_rag/config.py`.
 
-Cài wheel CPU dựng sẵn trên Windows:
+Cài dependencies của project (mặc định CUDA cho Windows/NVIDIA):
 
 ```powershell
-python -m pip install -r requirements\query-cpu.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 Với Windows + Python 3.12 + RTX 3070, cài wheel CUDA 12.4 dựng sẵn vào đúng virtual environment. File requirements pin bản có wheel Windows và cấm pip build source:
 
 ```powershell
-.venv\Scripts\python.exe -m pip install --upgrade --no-cache-dir -r requirements\query-cuda-cu124.txt
+.venv\Scripts\python.exe -m pip install --upgrade --no-cache-dir -r requirements.txt
 .venv\Scripts\python.exe -c "import llama_cpp; print(llama_cpp.__file__); print('GPU offload:', llama_cpp.llama_supports_gpu_offload())"
 ```
 
 The import path should point inside `.venv`; `GPU offload: True` confirms that the installed build exposes GPU acceleration.
 
-Thông báo `Building wheel ... nmake not found` nghĩa là pip đã lấy source distribution thay vì wheel dựng sẵn. Wheel CUDA 12.4 có bản Windows; RTX 3070 được hỗ trợ. Nếu lệnh trên báo `No matching distribution found`, kiểm tra Python 64-bit 3.10–3.12 và quyền truy cập tới index; hướng dẫn chính thức liệt kê các wheel và cấu hình được hỗ trợ. Adapter tự bật offload nếu wheel hỗ trợ GPU, nếu không thì chạy CPU. Wheel CPU có ở `requirements/query-cpu.txt`.
+Thông báo `Building wheel ... nmake not found` nghĩa là pip đã lấy source distribution thay vì wheel dựng sẵn. Wheel CUDA 12.4 có bản Windows; RTX 3070 được hỗ trợ. Nếu lệnh trên báo `No matching distribution found`, kiểm tra Python 64-bit 3.10–3.12 và quyền truy cập tới index; hướng dẫn chính thức liệt kê các wheel và cấu hình được hỗ trợ. Adapter tự bật offload nếu wheel hỗ trợ GPU, nếu không thì chạy CPU. `requirements.txt` là file dependency duy nhất, mặc định chọn wheel CUDA trên Windows/NVIDIA. Với máy CPU-only, sau khi cài file này có thể thay riêng llama wheel bằng lệnh: `.venv\Scripts\python.exe -m pip install --force-reinstall --no-deps --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.37`. PyTorch có thể tiếp tục dùng CPU; nếu muốn bỏ CUDA PyTorch, cài bản CPU bằng `.venv\Scripts\python.exe -m pip install --force-reinstall torch --index-url https://download.pytorch.org/whl/cpu`.
 
 ### `WinError 0xc000001d` khi khởi tạo model
 
@@ -35,7 +35,7 @@ Thông báo `Building wheel ... nmake not found` nghĩa là pip đã lấy sourc
 
 ```powershell
 .venv\Scripts\python.exe -m pip uninstall -y llama-cpp-python
-.venv\Scripts\python.exe -m pip install --no-cache-dir -r requirements\query-cuda-cu124.txt
+.venv\Scripts\python.exe -m pip install --no-cache-dir -r requirements.txt
 .venv\Scripts\python.exe -c "import llama_cpp; print(llama_cpp.__version__); print(llama_cpp.__file__); print('GPU offload:', llama_cpp.llama_supports_gpu_offload())"
 ```
 

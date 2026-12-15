@@ -1,0 +1,10 @@
+# Default local setup: Windows with an NVIDIA GPU (RTX 3070 tested).
+# CUDA PyTorch accelerates embeddings; llama-cpp-python uses its CUDA 12.4 wheel.
+--extra-index-url https://download.pytorch.org/whl/cu132
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cu124
+--only-binary=llama-cpp-python
+
+torch
+sentence-transformers
+qdrant-client>=1.16,<1.18
+llama-cpp-python==0.3.37

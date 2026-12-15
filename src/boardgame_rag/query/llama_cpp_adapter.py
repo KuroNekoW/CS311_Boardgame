@@ -28,7 +28,7 @@ class LlamaCppTextGenerationAdapter:
             raise RuntimeError(
                 "llama-cpp-python is not installed in this Python environment. "
                 f"Install it with: {sys.executable} -m pip install "
-                "-r requirements/query-cuda-cu124.txt (or see docs/QUERY_CLASSIFICATION.md)."
+                "-r requirements.txt (or see docs/QUERY_CLASSIFICATION.md)."
             ) from exc
 
         self.model = Llama(

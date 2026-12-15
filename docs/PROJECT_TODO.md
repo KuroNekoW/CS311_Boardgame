@@ -4,7 +4,7 @@ Tài liệu này là checklist từ khởi động đến vận hành chatbot RA
 
 ## Hiện trạng đã biết
 
-- Checkout có dữ liệu tại `data/processed/` và tài liệu; chưa có mã nguồn ứng dụng, cấu hình dependency hay bộ test.
+- Checkout có pipeline dữ liệu/embedding/retrieval cục bộ một phần và dữ liệu tại `data/processed/`; chưa có API, frontend hay bộ đánh giá retrieval/RAG hoàn chỉnh.
 - Crawl gốc ghi 574 tài liệu; sau chuẩn hóa có 571 tài liệu hoạt động và 3 bản cách ly. Xem `DATA_AUDIT.md`.
 - Crawl report gốc ghi 7 cảnh báo và 2 lỗi; đã phân loại trong `DATA_AUDIT.md`, các tài liệu không dùng được đã được bỏ qua/cách ly.
 - Tất cả URL trong manifest thuộc một site tham khảo bên thứ ba; nguồn chính thức và quyền sử dụng chưa được xác minh.
@@ -20,11 +20,11 @@ Trạng thái: `[x]` hoàn thành và đã kiểm tra; `[~]` đã làm một ph�
 - [x] **E — Chuẩn hóa dữ liệu:** chuẩn hóa 571 tài liệu hoạt động và metadata schema v1 bằng `scripts/normalize_corpus.py`; 3 tài liệu được giữ riêng trong quarantine, xem `DATA_AUDIT.md`.
 - [x] **F — Xây ingestion có thể chạy lại:** `scripts/ingest_corpus.py` nhập bundle cục bộ, preview trước khi ghi, phát hiện trùng lặp/thay đổi, lưu log và archive bản cũ khi update; xem `INGESTION.md`. CLI đã được kiểm tra; chưa có bundle nguồn mới để chạy ingest thực tế.
 - [x] **G — Trích xuất cấu trúc luật:** core tại `src/boardgame_rag/structure/` (model, extractor, public API); `scripts/extract_structure.py` là CLI wrapper. Tách section theo heading, gắn nhãn heuristic và giữ Markdown; xem `STRUCTURE_EXTRACTION.md`.
-- [x] **H — Thiết kế chunking:** core/config/model tại `src/boardgame_rag/chunking/`; `scripts/chunk_sections.py` là CLI wrapper. Chia section-aware, giữ block/metadata, có overlap và oversize policy; xem `CHUNKING.md`. Script chưa chạy theo yêu cầu người dùng.
+- [x] **H — Thiết kế chunking:** core/config/model tại `src/boardgame_rag/chunking/`; `scripts/chunk_sections.py` là CLI wrapper. Chia section-aware, giữ block/list/table, đếm bằng tokenizer BGE, mục tiêu 480 token và tách tiếp block quá dài; xem `CHUNKING.md`. Người dùng cần chạy lại chunker để cập nhật artifact.
 - [~] **I — Phân loại và chuẩn bị truy vấn:** classifier heuristic nhận diện game/edition/expansion hint, phase và intent; adapter `llama-cpp-python` nạp GGUF Qwen3 4B trực tiếp để chuẩn hóa tiếng Việt rồi dịch sang tiếng Anh, giữ lại câu gốc. Còn cài/chạy model, đánh giá, tích hợp retrieval/API và rà soát bảo toàn thuật ngữ. Xem `QUERY_CLASSIFICATION.md`.
-- [ ] **J — Dựng kho truy hồi:** lập chỉ mục vector và metadata; lưu văn bản chuẩn trong kho tra cứu; hỗ trợ lọc chính xác theo game/edition/expansion.
-- [ ] **K — Tối ưu retrieval:** kết hợp tìm kiếm từ khóa và vector, hợp nhất/rerank; kiểm tra khả năng xử lý thuật ngữ, tên lá bài và câu hỏi diễn đạt khác nguyên văn.
-- [ ] **L — Dựng ngữ cảnh trả lời:** chọn các chunk liên quan, khử trùng lặp, bổ sung phần luật liền kề và ưu tiên nguồn phù hợp theo thẩm quyền/phiên bản.
+- [~] **J — Dựng kho truy hồi:** đã chọn `BAAI/bge-base-en-v1.5` (768 chiều, giới hạn 512 token); encoder upsert vector vào Qdrant với payload `chunk_id` và filter fields gọn, còn `chunks.jsonl` giữ full text/provenance. Người dùng báo đã chạy embedding/index thành công và các tài liệu đầu trong kết quả retrieval trông ổn; cần đánh giá rộng hơn trên truy vấn paraphrase và phiên bản khác.
+- [~] **K — Tối ưu retrieval:** đã bổ sung BM25 trên chunk store và hợp nhất BM25/vector bằng RRF; CLI có `--dense-only` để so sánh. Còn rà exact term/paraphrase, tune candidate limit/RRF và đánh giá trên bộ truy vấn chuẩn; xem `RETRIEVAL.md`.
+- [~] **L — Dựng ngữ cảnh trả lời:** đã thêm `ContextAssembler` và CLI để lọc theo game/edition/expansion, khử chunk/block lặp, bổ sung chunk liền kề, giới hạn context, giữ citation/source metadata và cảnh báo edition/nguồn chưa xác minh. Lần chạy thực tế có hai FAQ chunk sát câu hỏi nhưng còn chunk nhiễu; CLI hỗ trợ giảm `--limit`. Còn tune selection và tích hợp khi xây answer LLM; xem `CONTEXT_ASSEMBLY.md`.
 - [ ] **M — Sinh câu trả lời có căn cứ:** yêu cầu mô hình chỉ kết luận từ ngữ cảnh, nêu điều kiện áp dụng và gắn citation tới tài liệu/đoạn luật.
 - [ ] **N — Xử lý tranh chấp và bất định:** tách rõ luật được viết rõ, suy luận từ luật và cách chơi cộng đồng; trình bày cách hiểu khác nhau khi có căn cứ, hỏi lại khi thiếu edition, từ chối bịa ruling.
 - [ ] **O — Guardrails và bảo mật:** giới hạn đầu vào/đầu ra, xử lý prompt injection trong tài liệu truy hồi, bảo vệ secrets, rate limit và kiểm soát log dữ liệu nhạy cảm.
@@ -35,7 +35,7 @@ Trạng thái: `[x]` hoàn thành và đã kiểm tra; `[~]` đã làm một ph�
 - [ ] **T — Định nghĩa đánh giá RAG:** đo recall/precision retrieval, độ đúng/đủ câu trả lời, tính đúng citation, groundedness, khả năng abstain và latency; đặt ngưỡng MVP.
 - [ ] **U — Kiểm thử tự động:** unit test cho ingestion/chunking/retrieval/generation; integration test API và test hồi quy trên bộ đánh giá; cố định mẫu để so sánh thay đổi.
 - [ ] **V — Quan sát và debug:** log request ID, truy vấn chuẩn hóa, nguồn được lấy, thời gian từng bước và lỗi; tạo chế độ debug nội bộ không lộ dữ liệu nhạy cảm.
-- [ ] **W — Đóng gói chạy local:** cấu hình Python/frontend/Qdrant bằng dependency files và Docker Compose; cung cấp `.env.example`, health checks và dữ liệu mẫu.
+- [~] **W — Đóng gói chạy local:** đã thêm Docker Compose cho Qdrant và một file `requirements.txt` hợp nhất; còn cấu hình ứng dụng/API/frontend, health checks và quy trình setup đầy đủ.
 - [~] **X — Hoàn thiện tài liệu:** README giới thiệu phạm vi, cấu trúc và trạng thái hiện tại đã có; còn bổ sung hướng dẫn cài đặt/chạy ứng dụng, quy trình đánh giá và xử lý sự cố khi các thành phần tương ứng được triển khai.
 - [ ] **Y — Pilot và cải tiến:** thử với người chơi, ghi nhận câu sai/thiếu nguồn, phân loại nguyên nhân và cập nhật corpus, retrieval hoặc prompt; chạy lại đánh giá hồi quy.
 - [ ] **Z — Sẵn sàng phát hành và vận hành:** chốt phạm vi MVP, kiểm tra chất lượng/hiệu năng, backup và cập nhật index, theo dõi lỗi, quy trình rollback và kế hoạch mở rộng game.
@@ -80,3 +80,15 @@ Ghi một dòng cho mỗi yêu cầu đã thực hiện, kể cả thay đổi t
 | 2026-12-15 | Added a CPU-only, small-context initialization diagnostic to separate CPU instruction-set failures from CUDA initialization, documented backend system-info output, and corrected the adapter's installation hint to the CUDA 12.4 requirements file. | I, X |
 | 2026-12-15 | Clarified the diagnostic step only initializes the model and does not generate a response; documented collection of CPU name and llama.cpp build details needed to distinguish CPU ISA from CUDA runtime failure. | I, X |
 | 2026-12-15 | Matched the reported i5-12400F (AVX2-only per Intel) with the wheel's `AVX512=1` build flag as a likely native instruction-set mismatch; documented an AVX-variant runtime wheel option and its third-party status, pending user verification. | I, X |
+| 2026-12-15 | Selected `BAAI/bge-small-en-v1.5` as the speed-oriented English retrieval embedder; recorded dimension, token limit, query instruction, normalization and runtime defaults in config/docs. Embedding generation and vector indexing remain unimplemented. | J, X |
+| 2026-12-15 | Changed the embedding decision to `BAAI/bge-base-en-v1.5` (768 dimensions) after considering the 8,159-chunk corpus and RTX 3070; the raw float32 vector overhead remains small while the model card reports stronger retrieval than small. No vectors generated. | J, X |
+| 2026-12-15 | Added Sentence Transformers embedding runner, CLI, dependency file, output path, atomic JSONL vector writing with provenance, and strict tokenizer length validation; documented the command. User installed the library; encoding was not run. | J, X |
+| 2026-12-16 | Chuyển thiết kế sang lưu vector trực tiếp trong Qdrant, giữ text/provenance trong `chunks.jsonl`; thêm Docker Compose, indexer, filter payload nhỏ, lookup theo `chunk_id` và CLI retrieval. Chưa chạy Docker hoặc index. | J, W, X |
+| 2026-12-16 | Sửa lỗi 41 chunk vượt 512 token: chunker dùng tokenizer BGE thật với mục tiêu 480 token và tách tiếp block dài; embedder cập nhật API đo dimension và tránh cảnh báo tokenizer khi validation không truncation. Chưa chạy lại chunking/index. | H, J, X |
+| 2026-12-16 | Chẩn đoán log `device=cpu`: virtualenv có PyTorch `2.15.0+cpu`, không có CUDA runtime/torchvision; driver vẫn nhận RTX 3070 và CUDA 13.3. Ghi lệnh cài PyTorch CUDA 13.2 và bước xác nhận CUDA trước khi index. | J, X |
+| 2026-12-16 | Người dùng xác nhận các tài liệu đầu từ retrieval trông ổn; ghi nhận smoke test ban đầu, chưa xem là đánh giá chất lượng đầy đủ. | J |
+| 2026-12-16 | Bổ sung BM25 trên chunk store và Reciprocal Rank Fusion với vector candidates; thêm chế độ dense-only để so sánh, hướng dẫn kiểm tra exact terms/paraphrases. Chưa đánh giá định lượng. | K, X |
+| 2026-12-16 | Xây `ContextAssembler`: áp filter phiên bản/game, thêm chunk cùng section, khử trùng lặp block overlap, tạo context bundle có source ID/citation, budget ký tự và cảnh báo khi trộn edition; thêm CLI và hướng dẫn. Chưa nối vào answer LLM. | L, X |
+| 2026-12-16 | Rà output context thực tế: xác định hai FAQ chunk đầu liên quan và các kết quả sau nhiễu; thêm score/included chunk metadata, cảnh báo edition thiếu và thiếu nguồn official. Khóa `qdrant-client` về range tương thích với server 1.16.x để xử lý warning 1.20.1/1.16.3. | J, L, W, X |
+| 2026-12-16 | Người dùng báo đã chạy embedding/index thành công; cập nhật trạng thái J, để bước kiểm tra retrieval smoke test và chất lượng kết quả tiếp theo. | J |
+| 2026-12-16 | Gộp dependency embedding, Qdrant và query rewrite vào `requirements.txt`; cập nhật lệnh cài, tài liệu và thông báo lỗi, mặc định dùng CUDA trên Windows/NVIDIA. | I, J, W, X |

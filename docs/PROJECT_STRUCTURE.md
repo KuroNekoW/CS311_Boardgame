@@ -12,7 +12,9 @@ src/
     structure/                 # Trích xuất section từ luật Markdown
     chunking/                  # Quy tắc chia retrieval chunk
     query/                     # Phân loại ý định và entity của truy vấn
-    ingestion/ query/ ...      # Bổ sung theo roadmap
+    embedding/                 # Sentence Transformers encode chunks/query
+    retrieval/                 # Qdrant vectors và lookup chunk store
+    context/                   # Chọn chunk, khử trùng lặp, citation và context budget
 scripts/                       # CLI mỏng, gọi package qua __init__.py
 data/processed/                # Corpus chuẩn hóa và artifact sinh ra
 docs/                          # Kiến trúc, roadmap, quyết định dữ liệu
@@ -22,13 +24,13 @@ tests/                         # Kiểm thử module và tích hợp (giai đo�
 
 ## Package cốt lõi và scripts
 
-`src/boardgame_rag/config.py` là nguồn mặc định tập trung cho đường dẫn dữ liệu và tham số dùng chung của toàn project. Module tính năng import cấu hình từ đây; model riêng vẫn đặt gần module để khai báo hợp đồng dữ liệu/kiểm tra giá trị. Ví dụ, quy tắc chia nằm trong `chunking/chunker.py`, `chunking/models.py` định nghĩa `ChunkingConfig` và `ChunkRecord`, còn mặc định 500 token ước lượng/80 overlap nằm trong `config.py`.
+`src/boardgame_rag/config.py` là nguồn mặc định tập trung cho đường dẫn dữ liệu và tham số dùng chung của toàn project. Module tính năng import cấu hình từ đây; model riêng vẫn đặt gần module để khai báo hợp đồng dữ liệu/kiểm tra giá trị. Ví dụ, quy tắc chia nằm trong `chunking/chunker.py`, `chunking/models.py` định nghĩa `ChunkingConfig` và `ChunkRecord`, còn mục tiêu chunk 480 token theo tokenizer BGE/80 overlap nằm trong `config.py`.
 
 Mỗi package con công khai API qua `__init__.py`. File trong `scripts/` chỉ thiết lập đường dẫn import và chuyển quyền điều khiển cho API đó; không nhân đôi thuật toán. Ví dụ chạy `scripts/chunk_sections.py` sẽ gọi `boardgame_rag.chunking.main()`.
 
 Luồng dữ liệu hiện có: Markdown hoạt động trong `data/processed/docs/<game>/` và `manifest.jsonl` → trích section thành `structured_sections.jsonl` → chunk thành `chunks.jsonl`. `quarantine/` không tham gia luồng này. Artifact được sinh vào `data/processed/`, không xem là mã nguồn.
 
-Hiểu truy vấn nằm trong package `boardgame_rag/query/`: classifier rule-based nhận diện game/intent/phase; `rewriter.py` định nghĩa hợp đồng prompt cho chuẩn hóa tiếng Việt rồi dịch tiếng Anh bằng LLM được inject. Chưa chọn adapter/model, nên query rewrite chưa chạy trong pipeline và chưa được nối vào retrieval/API.
+Hiểu truy vấn nằm trong package `boardgame_rag/query/`: classifier rule-based nhận diện game/intent/phase; `rewriter.py` định nghĩa hợp đồng prompt cho chuẩn hóa tiếng Việt rồi dịch tiếng Anh bằng LLM được inject. `embedding/` encode chunk và query bằng cùng model; `retrieval/` kết hợp BM25/vector rồi ánh xạ `chunk_id` về full chunk trong `chunks.jsonl`; `context/` khử trùng lặp, thêm chunk cùng section khi cần, áp budget và dựng citation bundle. Qdrant payload không chứa text; chunk store là nguồn chuẩn cho nội dung và metadata.
 
 ## Mở rộng kiến trúc
 

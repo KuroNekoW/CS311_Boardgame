@@ -1,0 +1,63 @@
+"""Run a local GGUF model directly with llama-cpp-python."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from ..config import (
+    QUERY_REWRITE_CONTEXT_SIZE,
+    QUERY_REWRITE_MAX_OUTPUT_TOKENS,
+    QUERY_REWRITE_MODEL_PATH,
+    QUERY_REWRITE_TEMPERATURE,
+)
+from .rewriter import QUERY_REWRITE_SCHEMA
+
+
+class LlamaCppTextGenerationAdapter:
+    """Load GGUF weights in-process; offload to GPU when the wheel supports it."""
+
+    def __init__(self, model_path: Path = QUERY_REWRITE_MODEL_PATH) -> None:
+        if not model_path.is_file():
+            raise FileNotFoundError(
+                f"GGUF model not found: {model_path}. Place the model at this path or update config.py."
+            )
+        try:
+            from llama_cpp import Llama, llama_supports_gpu_offload
+        except ImportError as exc:
+            raise RuntimeError(
+                "llama-cpp-python is not installed in this Python environment. "
+                f"Install it with: {sys.executable} -m pip install "
+                "-r requirements/query-cuda-cu124.txt (or see docs/QUERY_CLASSIFICATION.md)."
+            ) from exc
+
+        self.model = Llama(
+            model_path=str(model_path),
+            n_ctx=QUERY_REWRITE_CONTEXT_SIZE,
+            n_gpu_layers=-1 if llama_supports_gpu_offload() else 0,
+            verbose=False,
+        )
+
+    def generate(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        model: str,
+        max_output_tokens: int = QUERY_REWRITE_MAX_OUTPUT_TOKENS,
+        temperature: float = QUERY_REWRITE_TEMPERATURE,
+    ) -> str:
+        del model  # The GGUF path is configured once.
+        response = self.model.create_chat_completion(
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            response_format={"type": "json_object", "schema": QUERY_REWRITE_SCHEMA},
+            temperature=temperature,
+            max_tokens=max_output_tokens,
+        )
+        content = response["choices"][0]["message"].get("content")
+        if not isinstance(content, str):
+            raise RuntimeError("llama-cpp-python response did not contain message content")
+        return content

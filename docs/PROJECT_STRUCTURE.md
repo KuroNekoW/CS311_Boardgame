@@ -11,6 +11,7 @@ src/
     config.py                  # Đường dẫn và tham số mặc định toàn project
     structure/                 # Trích xuất section từ luật Markdown
     chunking/                  # Quy tắc chia retrieval chunk
+    query/                     # Phân loại ý định và entity của truy vấn
     ingestion/ query/ ...      # Bổ sung theo roadmap
 scripts/                       # CLI mỏng, gọi package qua __init__.py
 data/processed/                # Corpus chuẩn hóa và artifact sinh ra
@@ -26,6 +27,8 @@ tests/                         # Kiểm thử module và tích hợp (giai đo�
 Mỗi package con công khai API qua `__init__.py`. File trong `scripts/` chỉ thiết lập đường dẫn import và chuyển quyền điều khiển cho API đó; không nhân đôi thuật toán. Ví dụ chạy `scripts/chunk_sections.py` sẽ gọi `boardgame_rag.chunking.main()`.
 
 Luồng dữ liệu hiện có: Markdown hoạt động trong `data/processed/docs/<game>/` và `manifest.jsonl` → trích section thành `structured_sections.jsonl` → chunk thành `chunks.jsonl`. `quarantine/` không tham gia luồng này. Artifact được sinh vào `data/processed/`, không xem là mã nguồn.
+
+Hiểu truy vấn nằm trong package `boardgame_rag/query/`: classifier rule-based nhận diện game/intent/phase; `rewriter.py` định nghĩa hợp đồng prompt cho chuẩn hóa tiếng Việt rồi dịch tiếng Anh bằng LLM được inject. Chưa chọn adapter/model, nên query rewrite chưa chạy trong pipeline và chưa được nối vào retrieval/API.
 
 ## Mở rộng kiến trúc
 

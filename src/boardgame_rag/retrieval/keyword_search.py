@@ -66,6 +66,7 @@ class BM25Index:
         game_id: str | None = None,
         edition_id: str | None = None,
         expansion_id: str | None = None,
+        base_game_only: bool = False,
     ) -> list[dict[str, Any]]:
         if limit < 1:
             raise ValueError("limit must be positive")
@@ -90,6 +91,11 @@ class BM25Index:
             )
             for index, term_frequency in self.postings[term]:
                 chunk = self.chunks[index]
+                if base_game_only and (
+                    chunk.get("expansion_id")
+                    or chunk.get("doc_type") not in {"base_rules", "overview", "faq_errata"}
+                ):
+                    continue
                 if not self._matches(chunk, filters):
                     continue
                 length_norm = 1.0 - self.b + self.b * self.lengths[index] / max(self.average_length, 1.0)

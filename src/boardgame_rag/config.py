@@ -26,6 +26,10 @@ RETRIEVAL_CANDIDATE_LIMIT = 50
 RETRIEVAL_RRF_K = 60
 RETRIEVAL_BM25_K1 = 1.5
 RETRIEVAL_BM25_B = 0.75
+RERANKER_MODEL_NAME = "BAAI/bge-reranker-base"
+RERANKER_MAX_LENGTH = 512
+RERANKER_BATCH_SIZE = 8
+RERANKER_DEVICE = None  # Use CUDA when available, otherwise CPU.
 CONTEXT_MAX_CHARS = 12_000
 CONTEXT_NEIGHBOR_WINDOW = 1
 CONTEXT_NEIGHBOR_SCORE_FACTOR = 0.7
@@ -37,11 +41,14 @@ QUERY_GAME_MATCH_MIN_CHARS = 3
 # Local GGUF query rewriting through llama-cpp-python. GPU offload is detected
 # by the adapter; CPU-only installs remain supported.
 QUERY_REWRITE_ENABLED = True
-QUERY_REWRITE_MODEL_PATH = PROJECT_ROOT / "models" / "Qwen3-4B-Q4_K_M.gguf"
+QUERY_REWRITE_MODEL_PATH = PROJECT_ROOT / "models" / "Meta-Llama-3.1-8B-Instruct-Q6_K_L.gguf"
 QUERY_REWRITE_MODEL = QUERY_REWRITE_MODEL_PATH.name
 QUERY_REWRITE_CONTEXT_SIZE = 4096
+QUERY_REWRITE_GPU_LAYERS = 16  # Partial offload leaves VRAM for context/runtime on 8 GB GPUs.
 QUERY_REWRITE_MAX_OUTPUT_TOKENS = 256
 QUERY_REWRITE_TEMPERATURE = 0.0
+ANSWER_GENERATION_MAX_OUTPUT_TOKENS = 768
+ANSWER_GENERATION_TEMPERATURE = 0.1
 
 # English dense retrieval with a quality/speed balance. Embed English corpus
 # chunks directly; prefix translated user queries with the BGE instruction.

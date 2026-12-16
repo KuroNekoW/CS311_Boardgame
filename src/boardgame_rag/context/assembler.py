@@ -131,6 +131,7 @@ class ContextAssembler:
         game_id: str | None = None,
         edition_id: str | None = None,
         expansion_id: str | None = None,
+        base_game_only: bool = False,
         include_neighbors: bool = True,
     ) -> dict[str, Any]:
         candidates: list[dict[str, Any]] = []
@@ -142,12 +143,22 @@ class ContextAssembler:
                 expansion_id=expansion_id,
             ):
                 continue
+            if base_game_only and (
+                record.get("expansion_id")
+                or record.get("doc_type") not in {"base_rules", "overview", "faq_errata"}
+            ):
+                continue
             primary = dict(record)
             primary["context_relation"] = "retrieved"
+            primary["context_selection_score"] = float(
+                record.get("rerank_score", record.get("retrieval_score", 0.0))
+            )
             candidates.append(primary)
             if not include_neighbors or not self.neighbor_window:
                 continue
-            parent_score = float(record.get("retrieval_score", 0.0))
+            parent_score = float(
+                record.get("rerank_score", record.get("retrieval_score", 0.0))
+            )
             for neighbor in self.chunk_store.get_neighbors(
                 str(record.get("chunk_id", "")), window=self.neighbor_window
             ):
@@ -157,13 +168,19 @@ class ContextAssembler:
                     edition_id=edition_id,
                     expansion_id=expansion_id,
                 ):
-                    neighbor["retrieval_score"] = parent_score * self.neighbor_score_factor
+                    if base_game_only and (
+                        neighbor.get("expansion_id")
+                        or neighbor.get("doc_type") not in {"base_rules", "overview", "faq_errata"}
+                    ):
+                        continue
+                    neighbor["retrieval_score"] = float(record.get("retrieval_score", 0.0)) * self.neighbor_score_factor
+                    neighbor["context_selection_score"] = parent_score * self.neighbor_score_factor
                     neighbor["context_relation"] = "adjacent"
                     candidates.append(neighbor)
 
         candidates.sort(
             key=lambda record: (
-                -float(record.get("retrieval_score", 0.0)),
+                -float(record.get("context_selection_score", record.get("retrieval_score", 0.0))),
                 -AUTHORITY_PRIORITY.get(str(record.get("source_tier", "unknown")), 0),
                 str(record.get("chunk_id", "")),
             )
@@ -198,10 +215,16 @@ class ContextAssembler:
             edition = record.get("edition_id") or record.get("edition") or "unknown"
             expansion = record.get("expansion_id") or "unknown"
             retrieval_score = float(record.get("retrieval_score", 0.0))
+            rerank_score = record.get("rerank_score")
+            rerank_label = (
+                f" | rerank_score={float(rerank_score):.6f}"
+                if rerank_score is not None
+                else ""
+            )
             header = (
                 f"[{source_id} | chunk={chunk_id} | edition={edition} "
                 f"| expansion={expansion} | tier={record.get('source_tier', 'unknown')} "
-                f"| score={retrieval_score:.6f} "
+                f"| score={retrieval_score:.6f}{rerank_label} "
                 f"| relation={record.get('context_relation', 'retrieved')}]"
             )
             block = header + "\n" + str(record.get("text", "")).strip()
@@ -266,6 +289,7 @@ class ContextAssembler:
                 "chunk_id": record.get("chunk_id"),
                 "source_id": source_ids[_source_key(record)],
                 "retrieval_score": record.get("retrieval_score"),
+                "rerank_score": record.get("rerank_score"),
                 "context_relation": record.get("context_relation", "retrieved"),
                 "source_tier": record.get("source_tier", "unknown"),
                 "edition_id": record.get("edition_id"),

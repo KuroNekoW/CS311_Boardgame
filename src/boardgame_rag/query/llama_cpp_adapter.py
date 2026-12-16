@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ..config import (
     QUERY_REWRITE_CONTEXT_SIZE,
+    QUERY_REWRITE_GPU_LAYERS,
     QUERY_REWRITE_MAX_OUTPUT_TOKENS,
     QUERY_REWRITE_MODEL_PATH,
     QUERY_REWRITE_TEMPERATURE,
@@ -34,7 +35,7 @@ class LlamaCppTextGenerationAdapter:
         self.model = Llama(
             model_path=str(model_path),
             n_ctx=QUERY_REWRITE_CONTEXT_SIZE,
-            n_gpu_layers=-1 if llama_supports_gpu_offload() else 0,
+            n_gpu_layers=QUERY_REWRITE_GPU_LAYERS if llama_supports_gpu_offload() else 0,
             verbose=False,
         )
 
@@ -46,6 +47,7 @@ class LlamaCppTextGenerationAdapter:
         model: str,
         max_output_tokens: int = QUERY_REWRITE_MAX_OUTPUT_TOKENS,
         temperature: float = QUERY_REWRITE_TEMPERATURE,
+        response_schema: dict | None = None,
     ) -> str:
         del model  # The GGUF path is configured once.
         response = self.model.create_chat_completion(
@@ -53,7 +55,10 @@ class LlamaCppTextGenerationAdapter:
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            response_format={"type": "json_object", "schema": QUERY_REWRITE_SCHEMA},
+            response_format={
+                "type": "json_object",
+                "schema": response_schema or QUERY_REWRITE_SCHEMA,
+            },
             temperature=temperature,
             max_tokens=max_output_tokens,
         )

@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["answered", "insufficient_evidence", "needs_clarification"]
+    },
+    "answer_basis": {
+      "type": "string",
+      "enum": ["direct_rule", "source_interpretation", "house_rule_suggestion", "insufficient_evidence"]
+    },
+    "answer": {"type": "string", "minLength": 1},
+    "claims": {"type": "array", "items": {"type": "string"}},
+    "citations": {"type": "array", "items": {"type": "string"}},
+    "caveats": {"type": "array", "items": {"type": "string"}},
+    "clarification_question": {"type": ["string", "null"]}
+  },
+  "required": [
+    "status",
+    "answer_basis",
+    "answer",
+    "claims",
+    "citations",
+    "caveats",
+    "clarification_question"
+  ],
+  "additionalProperties": false
+}

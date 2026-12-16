@@ -20,6 +20,7 @@ def main() -> int:
     parser.add_argument("--expansion-id")
     parser.add_argument("--keyword-query", help="Optional English terms to add to BM25 query")
     parser.add_argument("--dense-only", action="store_true", help="Disable BM25 and use Qdrant vectors only")
+    parser.add_argument("--no-rerank", action="store_true", help="Return the dense/RRF ranking without cross-encoder reranking")
     args = parser.parse_args()
 
     records = Retriever().retrieve(
@@ -30,6 +31,7 @@ def main() -> int:
         expansion_id=args.expansion_id,
         keyword_query=args.keyword_query,
         dense_only=args.dense_only,
+        rerank=not args.no_rerank,
     )
     print(json.dumps(records, ensure_ascii=False, indent=2))
     return 0

@@ -22,6 +22,7 @@ def main() -> int:
     parser.add_argument("--max-chars", type=int, default=None)
     parser.add_argument("--no-neighbors", action="store_true")
     parser.add_argument("--dense-only", action="store_true")
+    parser.add_argument("--no-rerank", action="store_true", help="Skip cross-encoder reranking")
     args = parser.parse_args()
 
     retrieved = Retriever().retrieve(
@@ -31,6 +32,7 @@ def main() -> int:
         edition_id=args.edition_id,
         expansion_id=args.expansion_id,
         dense_only=args.dense_only,
+        rerank=not args.no_rerank,
     )
     assembler = (
         ContextAssembler(max_chars=args.max_chars)

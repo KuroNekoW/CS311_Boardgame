@@ -22,6 +22,7 @@ src/boardgame_rag/   Logic RAG, cấu hình và hợp đồng dữ liệu
   retrieval/         Tìm Qdrant và tra chunk text/metadata theo ID
   context/           Chọn chunk, gắn citation và dựng context có giới hạn
   generation/        Prompt, schema và sinh câu trả lời có citation
+  evaluation/        Crawl Q&A forum, bộ 4 metric và runner đánh giá RAG
 scripts/             CLI wrappers
 data/processed/      Corpus chuẩn hóa và artifact đã sinh
 Qdrant               Chỉ vector và payload ID/filter; Docker volume riêng
@@ -62,3 +63,12 @@ Lần đầu chạy sẽ tải model từ Hugging Face. Chunker dùng tokenizer 
 ## Dữ liệu và nguồn
 
 Corpus hiện có một số nguồn tham khảo bên thứ ba; tính chính thức và quyền tái phân phối chưa được xác minh. Khi tài liệu không đủ để xác định edition hoặc ruling, hệ thống cần nêu bất định thay vì tự kết luận. Xem [`docs/SOURCE_POLICY.md`](docs/SOURCE_POLICY.md) và [`docs/DATA_SCHEMA.md`](docs/DATA_SCHEMA.md).
+
+## Đánh giá hệ thống (Evaluation)
+
+Đã tích hợp bộ **100 câu Golden Eval** (`data/eval/eval_dataset.jsonl`) từ Board & Card Games Stack Exchange và pipeline chấm 4 metric (`Answer Correctness`, `Verdict Accuracy`, `Faithfulness`, `Game Context Match Rate`). Xem chi tiết cách chạy sanity-check và **Ablation Study** trong [`docs/EVALUATION.md`](docs/EVALUATION.md):
+
+```powershell
+.venv\Scripts\python.exe -m pytest -v
+.venv\Scripts\python.exe scripts\run_eval.py --mode rag --system-name rag_hybrid_rerank --judge local
+```

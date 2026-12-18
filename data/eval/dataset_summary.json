@@ -1,0 +1,45 @@
+{
+  "output_path": "data\\eval\\eval_dataset.jsonl",
+  "existing_items_kept": 15,
+  "new_items_added": 85,
+  "total_items": 100,
+  "games_requested": 12,
+  "available_pool_per_game": {
+    "catan": 18,
+    "dominion": 11,
+    "ticket-to-ride": 26,
+    "carcassonne": 14,
+    "pandemic": 22,
+    "7wonders": 20,
+    "agricola": 31,
+    "uno": 15,
+    "bang": 31,
+    "exploding-kittens": 19,
+    "splendor": 18,
+    "gloomhaven": 17
+  },
+  "selected_per_game": {
+    "catan": 10,
+    "dominion": 10,
+    "ticket-to-ride": 8,
+    "carcassonne": 10,
+    "pandemic": 10,
+    "7wonders": 10,
+    "agricola": 7,
+    "uno": 7,
+    "bang": 7,
+    "exploding-kittens": 7,
+    "splendor": 7,
+    "gloomhaven": 7
+  },
+  "question_types": {
+    "yes_no_verdict": 51,
+    "rule_explanation": 49
+  },
+  "expected_verdicts": {
+    "None": 84,
+    "YES": 11,
+    "NO": 5
+  },
+  "needs_manual_review_count": 35
+}

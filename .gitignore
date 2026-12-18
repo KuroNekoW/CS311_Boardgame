@@ -1,5 +1,12 @@
 /.venv/
 /.vscode/
-/data/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/data/*
+!/data/eval/
+/data/eval/*
+!/data/eval/eval_dataset.jsonl
+!/data/eval/dataset_summary.json
 /models/
 AGENTS.md

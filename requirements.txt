@@ -8,3 +8,7 @@ torch
 sentence-transformers
 qdrant-client>=1.16,<1.18
 llama-cpp-python==0.3.37
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=5.1.0
+pytest>=8.0.0

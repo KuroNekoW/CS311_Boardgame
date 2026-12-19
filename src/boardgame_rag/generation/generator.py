@@ -85,9 +85,24 @@ def generate_answer(
     for field in ("claims", "citations", "caveats"):
         if not isinstance(data[field], list) or not all(isinstance(item, str) for item in data[field]):
             raise ValueError(f"{field} must be a list of strings")
-    allowed_citations = {source.get("source_id") for source in context.get("sources", [])}
-    if any(citation not in allowed_citations for citation in data["citations"]):
-        raise ValueError("Answer generator cited a source label absent from the context")
+    allowed_citations = {
+        str(source.get("source_id")).strip().upper()
+        for source in context.get("sources", [])
+        if source.get("source_id")
+    }
+    normalized_citations: list[str] = []
+    for raw_citation in data["citations"]:
+        cleaned = raw_citation.strip().strip("[]").strip().upper()
+        if not cleaned:
+            continue
+        if cleaned not in allowed_citations:
+            raise ValueError(
+                f"Answer generator cited a source label absent from the context: "
+                f"{raw_citation!r} (allowed: {sorted(allowed_citations)})"
+            )
+        if cleaned not in normalized_citations:
+            normalized_citations.append(cleaned)
+    data["citations"] = normalized_citations
     if not data["answer"].strip():
         if data["status"] == "needs_clarification" and data["clarification_question"]:
             data["answer"] = data["clarification_question"].strip()

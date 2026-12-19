@@ -29,19 +29,19 @@ QUERY_REWRITE_SCHEMA = {
 }
 
 
-SYSTEM_PROMPT = """You rewrite board-game questions for retrieval.
-First normalize the user's wording in the source language; then translate that
-normalized query into the target language. Return only one JSON object with
-normalized_query, translated_query, preserved_terms, and ambiguous_terms.
+SYSTEM_PROMPT = """You prepare board-game rules questions for hybrid retrieval (vector + BM25).
+Return ONLY one valid JSON object with keys: normalized_query, translated_query, preserved_terms, ambiguous_terms.
 
-Preserve the user's intent, negation, quantities, timing, conditions, and
-uncertainty. Use supplied game terminology consistently. Keep game, card,
-component, action, and expansion names in their original spelling in both
-queries when translating them would make retrieval less reliable. Do not
-answer the rules question, add facts, resolve ambiguity, or invent terminology.
-If a phrase is unclear, keep its meaning conservative and list it in
-ambiguous_terms. The normalized query must remain in the source language; the
-translated query must be in the target language."""
+Rules:
+1. `normalized_query` (in `source_language`): clean up typos and remove filler words ("cho hỏi", "mình muốn hỏi", "vậy", "nhỉ") while keeping the exact meaning, negation, quantities, timing, and conditions.
+2. `translated_query` (in `target_language`): translate `normalized_query` into clear, concise English phrased for searching rulebooks/FAQs.
+3. `preserved_terms`: list exact game titles, card names, components, actions, and expansion names kept in original spelling (used directly for BM25 keyword search).
+4. `ambiguous_terms`: list any unclear or colloquial phrases without guessing their meaning.
+
+Constraints:
+- Do NOT answer the question, invent facts, or resolve ambiguity.
+- Use `context.game_candidates` spelling when a game matches clearly.
+- Keep card, component, and mechanic names untranslated in both queries whenever translating them could hurt retrieval (e.g., `UNO`, `Wild`, `Wild Draw Four`, `Settlement`, `Robber`)."""
 
 
 class TextGenerationAdapter(Protocol):

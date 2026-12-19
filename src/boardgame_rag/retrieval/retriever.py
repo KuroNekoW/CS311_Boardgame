@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..config import (
+    RERANKER_CANDIDATE_LIMIT,
     RETRIEVAL_BM25_B,
     RETRIEVAL_BM25_K1,
     RETRIEVAL_CANDIDATE_LIMIT,
@@ -32,10 +33,13 @@ class Retriever:
         chunks: ChunkStore | None = None,
         reranker: CrossEncoderReranker | None = None,
         candidate_limit: int = RETRIEVAL_CANDIDATE_LIMIT,
+        rerank_candidate_limit: int = RERANKER_CANDIDATE_LIMIT,
         rrf_k: int = RETRIEVAL_RRF_K,
     ) -> None:
         if candidate_limit < 1:
             raise ValueError("candidate_limit must be positive")
+        if rerank_candidate_limit < 1:
+            raise ValueError("rerank_candidate_limit must be positive")
         if rrf_k < 1:
             raise ValueError("rrf_k must be positive")
         self.embedder = embedder or EmbeddingRunner()
@@ -43,6 +47,7 @@ class Retriever:
         self.chunks = chunks or ChunkStore()
         self.reranker = reranker
         self.candidate_limit = candidate_limit
+        self.rerank_candidate_limit = rerank_candidate_limit
         self.rrf_k = rrf_k
         self._keyword_index: BM25Index | None = None
 
@@ -134,4 +139,5 @@ class Retriever:
     ) -> list[dict[str, Any]]:
         if self.reranker is None:
             self.reranker = CrossEncoderReranker()
-        return self.reranker.rerank(query, records, limit=limit)
+        rerank_pool = records[: max(limit, self.rerank_candidate_limit)]
+        return self.reranker.rerank(query, rerank_pool, limit=limit)

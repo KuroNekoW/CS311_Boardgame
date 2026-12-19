@@ -5,32 +5,62 @@ Dự án đồ án môn học xây dựng chatbot RAG hỏi đáp luật board g
 ## Tình trạng
 
 - Corpus đã chuẩn hóa cho 50 game, gồm 571 tài liệu hoạt động; 3 tài liệu được cách ly trong `data/processed/quarantine/`.
-- Đã có ingestion bundle, trích xuất cấu trúc luật (7.689 section), chunking (8.159 chunk), classifier truy vấn và bước chuẩn hóa/dịch truy vấn.
-- Query rewriter và answer generator dùng `models/Meta-Llama-3.1-8B-Instruct-Q6_K_L.gguf` qua `llama-cpp-python`; rewrite đã nối vào CLI answer.
-- Đã chọn `BAAI/bge-base-en-v1.5` (768 chiều), index vector vào Qdrant, có hybrid retrieval BM25/vector và bước dựng context có citation; chưa tích hợp answer LLM hoặc API.
-- Đã có generator thử nghiệm với prompt/schema JSON dùng Qwen GGUF; chưa chạy đánh giá câu trả lời. Chưa có backend API, frontend hay bộ đánh giá retrieval/RAG hoàn chỉnh.
+- Đã có ingestion bundle, trích xuất cấu trúc luật (7.689 section), chunking (8.159 chunk), classifier truy vấn và bước chuẩn hóa/dịch truy vấn Việt → Anh.
+- Query rewriter và answer generator mặc định dùng `models/Qwen3-4B-Q4_K_M.gguf` qua `llama-cpp-python` với GPU offload toàn bộ (`n_gpu_layers=-1`).
+- Retrieval dùng `BAAI/bge-base-en-v1.5` (768 chiều) trên Qdrant kết hợp BM25/RRF và cross-encoder rerank (`BAAI/bge-reranker-base`, giới hạn top 20 candidate sau RRF); context assembly có citation và budget mặc định `7_000` ký tự.
+- Đã có **API backend FastAPI** (`src/api/`) dùng chung 1 instance GGUF cho rewrite + answer, kèm đo `timings_ms` từng bước, và **giao diện web Next.js + Tailwind CSS** (`frontend/`) hỗ trợ lọc game/edition/expansion, xem nguồn trích dẫn và gửi feedback.
+- Đã tích hợp bộ **100 câu Golden Eval** (`data/eval/eval_dataset.jsonl`) và pipeline đánh giá 4 metric.
 
 ## Cấu trúc
 
 ```text
-src/boardgame_rag/   Logic RAG, cấu hình và hợp đồng dữ liệu
-  config.py          Đường dẫn và tham số mặc định tập trung
-  structure/         Trích xuất section luật
-  chunking/          Tạo retrieval chunks
-  query/             Phân loại, chuẩn hóa và dịch truy vấn
-  embedding/         Tạo vector embedding cho chunk và query
-  retrieval/         Tìm Qdrant và tra chunk text/metadata theo ID
-  context/           Chọn chunk, gắn citation và dựng context có giới hạn
-  generation/        Prompt, schema và sinh câu trả lời có citation
-  evaluation/        Crawl Q&A forum, bộ 4 metric và runner đánh giá RAG
-scripts/             CLI wrappers
-data/processed/      Corpus chuẩn hóa và artifact đã sinh
+src/
+  api/               FastAPI backend (/health, /games, /chat, /sources, /feedback)
+  boardgame_rag/     Logic RAG, cấu hình và hợp đồng dữ liệu
+    config.py        Đường dẫn và tham số mặc định tập trung
+    structure/       Trích xuất section luật
+    chunking/        Tạo retrieval chunks
+    query/           Phân loại, chuẩn hóa và dịch truy vấn
+    embedding/       Tạo vector embedding cho chunk và query
+    retrieval/       Qdrant + BM25 + RRF + cross-encoder rerank
+    context/         Chọn chunk, gắn citation và dựng context có giới hạn
+    generation/      Prompt, schema và sinh câu trả lời có citation
+    evaluation/      Crawl Q&A forum, bộ 4 metric và runner đánh giá RAG
+frontend/            Giao diện chat Next.js (TypeScript + Tailwind CSS)
+scripts/             CLI wrappers mỏng
+tests/               Unit & API tests (pytest)
+data/processed/      Corpus chuẩn hóa và artifact đã sinh (bị Git bỏ qua)
+data/eval/           Golden eval dataset và kết quả đánh giá
 Qdrant               Chỉ vector và payload ID/filter; Docker volume riêng
 docs/                Roadmap, schema và hướng dẫn
 models/              GGUF cục bộ (bị Git bỏ qua)
 ```
 
-## Chạy các bước hiện có
+## Chạy ứng dụng Web (FastAPI + Next.js)
+
+Đảm bảo Qdrant đang chạy và đã index chunk, sau đó mở 2 terminal tại thư mục gốc:
+
+**Terminal 1 — Backend FastAPI:**
+
+```powershell
+docker compose up -d qdrant
+$env:PYTHONPATH = "src"
+.venv\Scripts\python.exe -m uvicorn api.app:app --reload --port 8000
+```
+
+Tài liệu API tương tác có tại `http://localhost:8000/docs`.
+
+**Terminal 2 — Frontend Next.js:**
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Mở `http://localhost:3000`. Nếu backend chạy ở địa chỉ khác, copy `frontend\.env.local.example` thành `frontend\.env.local` và chỉnh `NEXT_PUBLIC_API_URL`.
+
+## Chạy các bước CLI & Indexing
 
 Từ thư mục gốc, dùng Python trong virtual environment:
 
@@ -40,7 +70,7 @@ Từ thư mục gốc, dùng Python trong virtual environment:
 .venv\Scripts\python.exe scripts\classify_query.py "Trong Catan, nếu hết đường thì sao?"
 ```
 
-Để khởi động Qdrant, cài client và index các chunk (embedding được ghi thẳng vào Qdrant; text vẫn ở `chunks.jsonl`):
+Khởi động Qdrant, cài dependency và index các chunk (embedding ghi vào Qdrant; text gốc nằm ở `chunks.jsonl`):
 
 ```powershell
 docker compose up -d qdrant
@@ -48,21 +78,21 @@ docker compose up -d qdrant
 .venv\Scripts\python.exe scripts\embed_chunks.py
 ```
 
-Lần đầu chạy sẽ tải model từ Hugging Face. Chunker dùng tokenizer BGE với mục tiêu 480 token; nếu còn chunk vượt giới hạn 512 token, embedder sẽ dừng trước khi ghi vào Qdrant. Khi thay đổi chunk, chạy lại `scripts/chunk_sections.py` trước khi index. Dùng `--recreate` để xóa và dựng lại collection. Retrieval kết hợp BM25 và vector bằng RRF, rồi rerank top candidates bằng cross-encoder; dùng `--dense-only` để so sánh hoặc `--no-rerank` để xem thứ hạng trước rerank. Để xem các đoạn kèm citation và metadata nguồn đã chọn cho LLM, chạy `scripts/assemble_context.py "Can I build a road through an opponent's settlement?" --game-id catan --limit 2`. Xem [`docs/RETRIEVAL.md`](docs/RETRIEVAL.md) và [`docs/CONTEXT_ASSEMBLY.md`](docs/CONTEXT_ASSEMBLY.md).
+Lần đầu chạy sẽ tải model từ Hugging Face. Chunker dùng tokenizer BGE với mục tiêu 480 token (dưới giới hạn 512 token). Dùng `--recreate` khi muốn xóa và dựng lại collection.
 
-Để chạy query rewriter, cài dependencies từ `requirements.txt` và đặt GGUF tại đường dẫn trong `src/boardgame_rag/config.py`:
+Chạy toàn bộ pipeline truy vấn qua CLI:
 
 ```powershell
 .venv\Scripts\python.exe scripts\rewrite_query.py "Trong Catan, nếu hết đường thì sao?"
+.venv\Scripts\python.exe scripts\assemble_context.py "Can I build a road through an opponent's settlement?" --game-id catan --limit 2
+.venv\Scripts\python.exe scripts\answer_query.py "Trong Catan, tôi có thể xây đường xuyên qua khu định cư đối thủ không?"
 ```
 
-`requirements.txt` là file dependency duy nhất, mặc định chọn wheel CUDA cho Windows có NVIDIA. Máy chỉ có CPU có thể thay wheel `llama-cpp-python` theo hướng dẫn tại [`docs/QUERY_CLASSIFICATION.md`](docs/QUERY_CLASSIFICATION.md). Cài bằng Python của virtual environment. Xem roadmap tại [`docs/PROJECT_TODO.md`](docs/PROJECT_TODO.md), kiến trúc tại [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md).
-
-Để chạy retrieval, dựng context và sinh câu trả lời có citation, xem [`docs/ANSWER_GENERATION.md`](docs/ANSWER_GENERATION.md) và dùng `scripts/answer_query.py`.
+`requirements.txt` mặc định chọn wheel CUDA cho Windows có NVIDIA. Máy chỉ có CPU có thể thay wheel `llama-cpp-python` theo hướng dẫn tại [`docs/QUERY_CLASSIFICATION.md`](docs/QUERY_CLASSIFICATION.md). Xem thêm roadmap tại [`docs/PROJECT_TODO.md`](docs/PROJECT_TODO.md), kiến trúc tại [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md), [`docs/RETRIEVAL.md`](docs/RETRIEVAL.md), [`docs/CONTEXT_ASSEMBLY.md`](docs/CONTEXT_ASSEMBLY.md) và [`docs/ANSWER_GENERATION.md`](docs/ANSWER_GENERATION.md).
 
 ## Dữ liệu và nguồn
 
-Corpus hiện có một số nguồn tham khảo bên thứ ba; tính chính thức và quyền tái phân phối chưa được xác minh. Khi tài liệu không đủ để xác định edition hoặc ruling, hệ thống cần nêu bất định thay vì tự kết luận. Xem [`docs/SOURCE_POLICY.md`](docs/SOURCE_POLICY.md) và [`docs/DATA_SCHEMA.md`](docs/DATA_SCHEMA.md).
+Corpus hiện chủ yếu đến từ nguồn tham khảo thứ cấp (`www.ultraboardgames.com`); tính chính thức và quyền tái phân phối chưa được xác minh (`rights_status: pending_review`). Khi tài liệu không đủ để xác định edition hoặc ruling, hệ thống cần nêu rõ giới hạn thay vì tự kết luận. Xem [`docs/SOURCE_POLICY.md`](docs/SOURCE_POLICY.md) và [`docs/DATA_SCHEMA.md`](docs/DATA_SCHEMA.md).
 
 ## Đánh giá hệ thống (Evaluation)
 

@@ -32,11 +32,32 @@ class LlamaCppTextGenerationAdapter:
                 "-r requirements.txt (or see docs/QUERY_CLASSIFICATION.md)."
             ) from exc
 
-        self.model = Llama(
-            model_path=str(model_path),
-            n_ctx=QUERY_REWRITE_CONTEXT_SIZE,
-            n_gpu_layers=QUERY_REWRITE_GPU_LAYERS if llama_supports_gpu_offload() else 0,
-            verbose=False,
+        # In dynamic-backend llama-cpp-python builds (e.g. 0.4.x),
+        # llama_supports_gpu_offload() can return False until Llama() loads
+        # ggml-cuda.dll. Pass the configured layer count directly and verify
+        # after init, falling back to CPU only if GPU init fails.
+        try:
+            self.model = Llama(
+                model_path=str(model_path),
+                n_ctx=QUERY_REWRITE_CONTEXT_SIZE,
+                n_gpu_layers=QUERY_REWRITE_GPU_LAYERS,
+                n_batch=512,
+                verbose=False,
+            )
+        except Exception:
+            if QUERY_REWRITE_GPU_LAYERS == 0:
+                raise
+            self.model = Llama(
+                model_path=str(model_path),
+                n_ctx=QUERY_REWRITE_CONTEXT_SIZE,
+                n_gpu_layers=0,
+                n_batch=512,
+                verbose=False,
+            )
+        print(
+            f"[LLM] Loaded {model_path.name} "
+            f"(requested n_gpu_layers={QUERY_REWRITE_GPU_LAYERS}, "
+            f"gpu_offload={llama_supports_gpu_offload()})"
         )
 
     def generate(

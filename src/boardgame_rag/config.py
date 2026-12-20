@@ -17,6 +17,8 @@ MANIFEST_PATH = PROCESSED_DATA_DIR / "manifest.jsonl"
 GAMES_METADATA_PATH = PROCESSED_DATA_DIR / "games_metadata.jsonl"
 CHUNKS_PATH = PROCESSED_DATA_DIR / "chunks.jsonl"
 CHUNK_REPORT_PATH = PROCESSED_DATA_DIR / "chunk_report.json"
+SESSIONS_DB_PATH = PROCESSED_DATA_DIR / "sessions.db"
+FEEDBACK_LOG_PATH = PROCESSED_DATA_DIR / "feedback_log.jsonl"
 EVAL_DATA_DIR = DATA_ROOT / "eval"
 EVAL_DATASET_PATH = EVAL_DATA_DIR / "eval_dataset.jsonl"
 EVAL_SUMMARY_PATH = EVAL_DATA_DIR / "dataset_summary.json"
@@ -34,9 +36,23 @@ RERANKER_CANDIDATE_LIMIT = 20
 RERANKER_MAX_LENGTH = 512
 RERANKER_BATCH_SIZE = 16
 RERANKER_DEVICE = None  # Use CUDA when available, otherwise CPU.
+# Adaptive / Corrective RAG (at most 1 extra retrieval round).
+ADAPTIVE_RAG_ENABLED = True
+ADAPTIVE_RERANK_SCORE_THRESHOLD = 0.0
+ADAPTIVE_FALLBACK_MAX_SUBQUERIES = 2
 CONTEXT_MAX_CHARS = 7_000
 CONTEXT_NEIGHBOR_WINDOW = 0
 CONTEXT_NEIGHBOR_SCORE_FACTOR = 0.7
+# "edges" places the strongest chunk first and the 2nd strongest last to reduce
+# lost-in-the-middle effects on small local LLMs; "relevance" keeps strict desc order.
+CONTEXT_REORDER_STRATEGY = "edges"
+
+# Session / conversation memory defaults.
+SESSION_HISTORY_WINDOW = 6  # max messages (3 user/assistant turns) kept in prompt context
+
+# Basic API guardrails.
+API_RATE_LIMIT_REQUESTS = 30
+API_RATE_LIMIT_WINDOW_SECONDS = 60
 
 DEFAULT_USER_LANGUAGE = "vi"
 DEFAULT_SEARCH_LANGUAGE = "en"

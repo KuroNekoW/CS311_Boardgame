@@ -35,19 +35,30 @@ class TextGenerationAdapter(Protocol):
     ) -> str: ...
 
 
-def build_answer_prompt(question: str, context: dict[str, Any], language: str = "vi") -> str:
+def build_answer_prompt(
+    question: str,
+    context: dict[str, Any],
+    language: str = "vi",
+    *,
+    conversation_history: list[dict[str, Any]] | None = None,
+) -> str:
     if not question.strip():
         raise ValueError("question must contain non-whitespace text")
     context_text = context.get("context_text")
     if not isinstance(context_text, str) or not context_text.strip():
         raise ValueError("context_text must contain retrieved evidence")
-    payload = {
+    payload: dict[str, Any] = {
         "question": question.strip(),
         "answer_language": language,
         "context": context_text,
         "source_metadata": context.get("sources", []),
         "context_warnings": context.get("warnings", []),
     }
+    if conversation_history:
+        payload["conversation_history"] = [
+            {"role": str(msg.get("role", "")), "content": str(msg.get("content", ""))}
+            for msg in conversation_history
+        ]
     return "Answer the question from this context.\n" + json.dumps(payload, ensure_ascii=False)
 
 
@@ -58,10 +69,16 @@ def generate_answer(
     *,
     language: str = "vi",
     model: str = QUERY_REWRITE_MODEL,
+    conversation_history: list[dict[str, Any]] | None = None,
 ) -> GeneratedAnswer:
     raw = adapter.generate(
         system_prompt=ANSWER_SYSTEM_PROMPT,
-        user_prompt=build_answer_prompt(question, context, language),
+        user_prompt=build_answer_prompt(
+            question,
+            context,
+            language,
+            conversation_history=conversation_history,
+        ),
         model=model,
         max_output_tokens=ANSWER_GENERATION_MAX_OUTPUT_TOKENS,
         temperature=ANSWER_GENERATION_TEMPERATURE,

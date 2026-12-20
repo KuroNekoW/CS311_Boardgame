@@ -10,6 +10,7 @@ from ..config import (
     CONTEXT_MAX_CHARS,
     CONTEXT_NEIGHBOR_SCORE_FACTOR,
     CONTEXT_NEIGHBOR_WINDOW,
+    CONTEXT_REORDER_STRATEGY,
 )
 from ..retrieval import ChunkStore
 
@@ -102,6 +103,28 @@ def _trim_repeated_overlap(
     return updated
 
 
+def reorder_context_blocks(blocks: list[str], strategy: str = CONTEXT_REORDER_STRATEGY) -> list[str]:
+    """Reorder formatted context blocks to reduce lost-in-the-middle effects.
+
+    With ``strategy="edges"`` and 3+ blocks, ranks ``[0, 1, 2, 3, 4]`` are
+    arranged as ``[0, 2, 4, 3, 1]`` so the two strongest passages sit at the
+    start and end of the prompt.
+    """
+    if strategy == "relevance" or len(blocks) <= 2:
+        return list(blocks)
+    if strategy != "edges":
+        raise ValueError(f"Unsupported context reorder strategy: {strategy!r}")
+    front: list[str] = []
+    back: list[str] = []
+    for index, block in enumerate(blocks):
+        if index % 2 == 0:
+            front.append(block)
+        else:
+            back.append(block)
+    back.reverse()
+    return front + back
+
+
 class ContextAssembler:
     """Build a bounded context bundle, preserving citation and edition metadata."""
 
@@ -112,6 +135,7 @@ class ContextAssembler:
         max_chars: int = CONTEXT_MAX_CHARS,
         neighbor_window: int = CONTEXT_NEIGHBOR_WINDOW,
         neighbor_score_factor: float = CONTEXT_NEIGHBOR_SCORE_FACTOR,
+        reorder_strategy: str = CONTEXT_REORDER_STRATEGY,
     ) -> None:
         if max_chars < 1:
             raise ValueError("max_chars must be positive")
@@ -119,10 +143,13 @@ class ContextAssembler:
             raise ValueError("neighbor_window must be non-negative")
         if not 0 <= neighbor_score_factor <= 1:
             raise ValueError("neighbor_score_factor must be between 0 and 1")
+        if reorder_strategy not in {"relevance", "edges"}:
+            raise ValueError("reorder_strategy must be 'relevance' or 'edges'")
         self.chunk_store = chunk_store or ChunkStore()
         self.max_chars = max_chars
         self.neighbor_window = neighbor_window
         self.neighbor_score_factor = neighbor_score_factor
+        self.reorder_strategy = reorder_strategy
 
     def build(
         self,
@@ -298,8 +325,9 @@ class ContextAssembler:
             for record in included
         ]
 
+        ordered_parts = reorder_context_blocks(context_parts, strategy=self.reorder_strategy)
         return {
-            "context_text": "\n\n".join(context_parts),
+            "context_text": "\n\n".join(ordered_parts),
             "sources": sources,
             "included_chunks": included_chunks,
             "included_chunk_ids": [record.get("chunk_id") for record in included],
@@ -307,5 +335,6 @@ class ContextAssembler:
             "deduplicated_chunk_ids": deduplicated_chunk_ids,
             "character_count": used_chars,
             "max_chars": self.max_chars,
+            "reorder_strategy": self.reorder_strategy,
             "warnings": warnings,
         }

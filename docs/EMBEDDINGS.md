@@ -52,4 +52,4 @@ The model's 512-token limit is checked against actual model tokenization. The ch
 
 ## Current status
 
-The encoder is implemented in `src/boardgame_rag/embedding/`; Qdrant and chunk-store lookup are in `src/boardgame_rag/retrieval/`. The user has installed Sentence Transformers; Qdrant indexing and end-to-end retrieval have not been run here. The first indexing run downloads model weights from Hugging Face. Retrieval evaluation remains unimplemented. Do not rebuild with a different model or dimension without recreating the collection.
+The encoder is implemented in `src/boardgame_rag/embedding/`; Qdrant and chunk-store lookup are in `src/boardgame_rag/retrieval/`. Qdrant indexing (8,159 chunks) and end-to-end retrieval have been executed locally. A 100-question evaluation pipeline is available in `src/boardgame_rag/evaluation/` and `docs/EVALUATION.md`; full ablation runs remain in progress. Do not rebuild with a different model or dimension without recreating the collection.

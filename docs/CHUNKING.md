@@ -22,4 +22,4 @@ Sau khi có `structured_sections.jsonl` và cài `requirements.txt`, chạy từ
 .venv\Scripts\python.exe scripts\chunk_sections.py
 ```
 
-Thay giới hạn khi cần, ví dụ `--max-tokens 400 --overlap-tokens 60`. Output là `data/processed/chunks.jsonl`; thống kê và chunk vượt giới hạn là `data/processed/chunk_report.json`. File này chưa được chạy; người phát triển có thể chọn tham số rồi tự chạy.
+Thay giới hạn khi cần, ví dụ `--max-tokens 400 --overlap-tokens 60`. Output là `data/processed/chunks.jsonl`; thống kê và chunk vượt giới hạn là `data/processed/chunk_report.json`. Artifact hiện đã được sinh (**8.159 chunk**); chạy lại lệnh trên khi cập nhật corpus hoặc đổi tham số chunking.

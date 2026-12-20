@@ -31,6 +31,7 @@ export interface GameInfo {
 
 export interface ChatRequest {
   question: string;
+  session_id?: string | null;
   game_id?: string | null;
   edition_id?: string | null;
   expansion_id?: string | null;
@@ -80,8 +81,28 @@ export interface QueryRewriteInfo {
   ambiguities?: string[];
 }
 
+export interface AdaptiveRagInfo {
+  enabled?: boolean;
+  triggered?: boolean;
+  reason?: string | null;
+  rounds?: number;
+  subqueries?: string[];
+  initial_top_score?: number | null;
+  final_top_score?: number | null;
+  threshold?: number;
+}
+
+export interface StreamStepEvent {
+  step: string;
+  status: "running" | "done";
+  label: string;
+  elapsed_ms?: number;
+  detail?: string;
+}
+
 export interface ChatResponse {
   request_id: string;
+  session_id?: string | null;
   latency_ms: number;
   timings_ms?: Record<string, number>;
   answer: AnswerPayload;
@@ -89,6 +110,7 @@ export interface ChatResponse {
   warnings: string[];
   classification: Record<string, unknown>;
   query_rewrite?: QueryRewriteInfo | null;
+  adaptive_rag?: AdaptiveRagInfo | null;
 }
 
 export interface ChunkSourceDetail {

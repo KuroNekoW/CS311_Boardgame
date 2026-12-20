@@ -67,4 +67,4 @@ Với i5-12400F, Intel công bố tập lệnh tới AVX2; dòng `AVX512=1` tron
 .venv\Scripts\python.exe scripts\rewrite_query.py "Trong Catan, nếu hết đường thì sao?"
 ```
 
-Lệnh in câu gốc, câu chuẩn hóa, câu dịch và thuật ngữ giữ lại/mơ hồ. Cần có file model và dependency trước khi chạy; phần rewrite chưa tích hợp vào retrieval/API và chưa được đánh giá trên bộ truy vấn.
+Lệnh in câu gốc, câu chuẩn hóa, câu dịch và thuật ngữ giữ lại/mơ hồ. Phần rewrite đã được tích hợp vào `scripts/answer_query.py` và `src/api/service.py` (dùng chung 1 instance `Qwen3-4B-Q4_K_M.gguf` với `QUERY_REWRITE_GPU_LAYERS = -1` để offload toàn bộ lên GPU, kèm fallback CPU nếu khởi tạo CUDA lỗi). Đánh giá định lượng toàn diện chất lượng rewrite vẫn đang tiếp tục hoàn thiện.

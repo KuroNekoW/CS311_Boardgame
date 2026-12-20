@@ -29,6 +29,7 @@ class GameInfo(BaseModel):
 
 class ChatRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
+    session_id: str | None = Field(default=None, max_length=128)
     game_id: str | None = None
     edition_id: str | None = None
     expansion_id: str | None = None
@@ -75,6 +76,7 @@ class SourceItem(BaseModel):
 
 class ChatResponse(BaseModel):
     request_id: str
+    session_id: str | None = None
     latency_ms: float
     timings_ms: dict[str, float] = Field(default_factory=dict)
     answer: AnswerPayload
@@ -82,6 +84,17 @@ class ChatResponse(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     classification: dict[str, Any] = Field(default_factory=dict)
     query_rewrite: dict[str, Any] | None = None
+    adaptive_rag: dict[str, Any] | None = None
+
+
+class SessionDetailResponse(BaseModel):
+    session_id: str
+    game_id: str | None = None
+    edition_id: str | None = None
+    expansion_id: str | None = None
+    created_at: str
+    updated_at: str
+    messages: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class ChunkSourceDetail(BaseModel):

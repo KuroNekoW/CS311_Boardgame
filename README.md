@@ -9,7 +9,7 @@ Dự án đồ án môn học xây dựng chatbot RAG hỏi đáp luật board g
 - Query rewriter và answer generator mặc định dùng `models/Qwen3-4B-Q4_K_M.gguf` qua `llama-cpp-python` với GPU offload toàn bộ (`n_gpu_layers=-1`).
 - Retrieval dùng `BAAI/bge-base-en-v1.5` (768 chiều) trên Qdrant kết hợp BM25/RRF và cross-encoder rerank (`BAAI/bge-reranker-base`, giới hạn top 20 candidate sau RRF); context assembly có citation và budget mặc định `7_000` ký tự.
 - Đã có **API backend FastAPI** (`src/api/`) dùng chung 1 instance GGUF cho rewrite + answer, kèm đo `timings_ms` từng bước, và **giao diện web Next.js + Tailwind CSS** (`frontend/`) hỗ trợ lọc game/edition/expansion, xem nguồn trích dẫn và gửi feedback.
-- Đã tích hợp bộ **100 câu Golden Eval** (`data/eval/eval_dataset.jsonl`) và pipeline đánh giá 4 metric.
+- Đã tích hợp bộ **100 câu Golden Eval** (`data/eval/eval_dataset.jsonl`), pipeline đánh giá 4 metric và hoàn tất **Ablation Study 4 cấu hình × 100 câu** trên Kaggle GPU (`docs/EVAL_REPORT.md`, `rag_hybrid_rerank` đạt #1 trên cả 3 thước đo Correctness với `Game Match = 1.000` và `0/400` lỗi runtime).
 
 ## Cấu trúc
 
@@ -96,7 +96,7 @@ Corpus hiện chủ yếu đến từ nguồn tham khảo thứ cấp (`www.ultr
 
 ## Đánh giá hệ thống (Evaluation)
 
-Đã tích hợp bộ **100 câu Golden Eval** (`data/eval/eval_dataset.jsonl`) từ Board & Card Games Stack Exchange và pipeline chấm 4 metric (`Answer Correctness`, `Verdict Accuracy`, `Faithfulness`, `Game Context Match Rate`). Xem chi tiết cách chạy sanity-check và **Ablation Study** trong [`docs/EVALUATION.md`](docs/EVALUATION.md):
+Đã tích hợp bộ **100 câu Golden Eval** (`data/eval/eval_dataset.jsonl`) từ Board & Card Games Stack Exchange và pipeline chấm 4 metric (`Answer Correctness`, `Verdict Accuracy`, `Faithfulness`, `Game Context Match Rate`). Xem chi tiết cách chạy sanity-check và **Ablation Study** trong [`docs/EVALUATION.md`](docs/EVALUATION.md), báo cáo kết quả đầy đủ tại [`docs/EVAL_REPORT.md`](docs/EVAL_REPORT.md), dữ liệu tổng hợp tại `data/eval/eval_consolidated.json`, và notebook tái lập trên Kaggle GPU tại [`notebooks/CS311_Boardgame_RAG_Eval_Kaggle.ipynb`](notebooks/CS311_Boardgame_RAG_Eval_Kaggle.ipynb):
 
 ```powershell
 .venv\Scripts\python.exe -m pytest -v

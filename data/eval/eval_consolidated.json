@@ -1,0 +1,6946 @@
+{
+  "schema_version": "1.0",
+  "consolidated_at_utc": "2026-12-21T05:24:08.492103+00:00",
+  "source_archive": "kaggle_eval_results_2026_12_20.zip",
+  "experiment_metadata": {
+    "dataset_path": "data/eval/eval_dataset.jsonl",
+    "dataset_items": 100,
+    "games_count": 12,
+    "games": [
+      "7wonders",
+      "agricola",
+      "bang",
+      "carcassonne",
+      "catan",
+      "dominion",
+      "exploding-kittens",
+      "gloomhaven",
+      "pandemic",
+      "splendor",
+      "ticket-to-ride",
+      "uno"
+    ],
+    "hardware": "Kaggle 2x Tesla T4 (15 GB VRAM each)",
+    "chatbot_model": "Qwen3-4B-Q4_K_M.gguf (n_ctx=8192, /no_think, JSON/citation guard)",
+    "judge_model": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf (Cross-Family GPU Judge)",
+    "retrieval_embedding": "BAAI/bge-base-en-v1.5 (768-dim, Qdrant v1.16.3)",
+    "reranker": "BAAI/bge-reranker-base",
+    "configs": [
+      {
+        "system_name": "rag_dense_nofilter",
+        "description": "Dense-only (Qdrant), không lọc `game_id`, không `base_game_only`, không rerank",
+        "generated_at_utc": "2026-12-20T18:33:31.327480+00:00"
+      },
+      {
+        "system_name": "rag_dense_filtered",
+        "description": "Dense-only + lọc `game_id` + `auto_base_game`, không rerank",
+        "generated_at_utc": "2026-12-20T19:13:41.656921+00:00"
+      },
+      {
+        "system_name": "rag_hybrid",
+        "description": "Hybrid (Qdrant + BM25 + RRF) + lọc `game_id` + `auto_base_game`, không rerank",
+        "generated_at_utc": "2026-12-20T19:56:15.001563+00:00"
+      },
+      {
+        "system_name": "rag_hybrid_rerank",
+        "description": "Full pipeline: Hybrid + Cross-Encoder Rerank + Adaptive RAG + lọc `game_id` + `auto_base_game`",
+        "generated_at_utc": "2026-12-20T20:35:48.556140+00:00"
+      }
+    ]
+  },
+  "configs_summary": [
+    {
+      "system_name": "rag_dense_nofilter",
+      "description": "Dense-only (Qdrant), không lọc `game_id`, không `base_game_only`, không rerank",
+      "generated_at_utc": "2026-12-20T18:33:31.327480+00:00",
+      "total_items": 100,
+      "answer_correctness": 0.15,
+      "answer_correctness_n": 100,
+      "strict_abstention_adjusted_correctness": 0.14,
+      "answered_only_correctness": 0.1918,
+      "answered_only_n": 73,
+      "verdict_accuracy": 0.4375,
+      "verdict_accuracy_n": 16,
+      "faithfulness": 0.475,
+      "faithfulness_n": 100,
+      "game_context_match_rate": 0.89,
+      "game_context_match_n": 100,
+      "errors_count": 0,
+      "not_found_count": 27,
+      "empty_docs_count": 0,
+      "empty_docs_ids": [],
+      "score_distribution": {
+        "1.0": 14,
+        "0.5": 2,
+        "0.0": 84
+      },
+      "not_found_positive_ids": [
+        "se_010"
+      ]
+    },
+    {
+      "system_name": "rag_dense_filtered",
+      "description": "Dense-only + lọc `game_id` + `auto_base_game`, không rerank",
+      "generated_at_utc": "2026-12-20T19:13:41.656921+00:00",
+      "total_items": 100,
+      "answer_correctness": 0.13,
+      "answer_correctness_n": 100,
+      "strict_abstention_adjusted_correctness": 0.11,
+      "answered_only_correctness": 0.1528,
+      "answered_only_n": 72,
+      "verdict_accuracy": 0.4375,
+      "verdict_accuracy_n": 16,
+      "faithfulness": 0.55,
+      "faithfulness_n": 100,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 100,
+      "errors_count": 0,
+      "not_found_count": 28,
+      "empty_docs_count": 0,
+      "empty_docs_ids": [],
+      "score_distribution": {
+        "1.0": 12,
+        "0.5": 2,
+        "0.0": 86
+      },
+      "not_found_positive_ids": [
+        "se_010",
+        "se_062"
+      ]
+    },
+    {
+      "system_name": "rag_hybrid",
+      "description": "Hybrid (Qdrant + BM25 + RRF) + lọc `game_id` + `auto_base_game`, không rerank",
+      "generated_at_utc": "2026-12-20T19:56:15.001563+00:00",
+      "total_items": 100,
+      "answer_correctness": 0.115,
+      "answer_correctness_n": 100,
+      "strict_abstention_adjusted_correctness": 0.1,
+      "answered_only_correctness": 0.1408,
+      "answered_only_n": 71,
+      "verdict_accuracy": 0.3125,
+      "verdict_accuracy_n": 16,
+      "faithfulness": 0.495,
+      "faithfulness_n": 100,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 100,
+      "errors_count": 0,
+      "not_found_count": 29,
+      "empty_docs_count": 0,
+      "empty_docs_ids": [],
+      "score_distribution": {
+        "1.0": 10,
+        "0.5": 3,
+        "0.0": 87
+      },
+      "not_found_positive_ids": [
+        "se_070",
+        "se_097"
+      ]
+    },
+    {
+      "system_name": "rag_hybrid_rerank",
+      "description": "Full pipeline: Hybrid + Cross-Encoder Rerank + Adaptive RAG + lọc `game_id` + `auto_base_game`",
+      "generated_at_utc": "2026-12-20T20:35:48.556140+00:00",
+      "total_items": 100,
+      "answer_correctness": 0.225,
+      "answer_correctness_n": 100,
+      "strict_abstention_adjusted_correctness": 0.155,
+      "answered_only_correctness": 0.246,
+      "answered_only_n": 63,
+      "verdict_accuracy": 0.4375,
+      "verdict_accuracy_n": 16,
+      "faithfulness": 0.5455,
+      "faithfulness_n": 88,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 88,
+      "errors_count": 0,
+      "not_found_count": 37,
+      "empty_docs_count": 12,
+      "empty_docs_ids": [
+        "se_004:dominion",
+        "se_010:pandemic",
+        "se_012:carcassonne",
+        "se_013:7wonders",
+        "se_019:carcassonne",
+        "se_031:carcassonne",
+        "se_055:carcassonne",
+        "se_060:bang",
+        "se_064:catan",
+        "se_066:ticket-to-ride",
+        "se_091:carcassonne",
+        "se_092:pandemic"
+      ],
+      "score_distribution": {
+        "1.0": 22,
+        "0.5": 1,
+        "0.0": 77
+      },
+      "not_found_positive_ids": [
+        "se_010",
+        "se_012",
+        "se_013",
+        "se_031",
+        "se_055",
+        "se_062",
+        "se_091"
+      ]
+    }
+  ],
+  "by_question_type": {
+    "rule_explanation": {
+      "rag_dense_nofilter": {
+        "total_items": 49,
+        "answer_correctness": 0.1122,
+        "answer_correctness_n": 49,
+        "verdict_accuracy": null,
+        "verdict_accuracy_n": 0,
+        "faithfulness": 0.4286,
+        "faithfulness_n": 49,
+        "game_context_match_rate": 0.8776,
+        "game_context_match_n": 49
+      },
+      "rag_dense_filtered": {
+        "total_items": 49,
+        "answer_correctness": 0.0816,
+        "answer_correctness_n": 49,
+        "verdict_accuracy": null,
+        "verdict_accuracy_n": 0,
+        "faithfulness": 0.551,
+        "faithfulness_n": 49,
+        "game_context_match_rate": 1.0,
+        "game_context_match_n": 49
+      },
+      "rag_hybrid": {
+        "total_items": 49,
+        "answer_correctness": 0.0816,
+        "answer_correctness_n": 49,
+        "verdict_accuracy": null,
+        "verdict_accuracy_n": 0,
+        "faithfulness": 0.449,
+        "faithfulness_n": 49,
+        "game_context_match_rate": 1.0,
+        "game_context_match_n": 49
+      },
+      "rag_hybrid_rerank": {
+        "total_items": 49,
+        "answer_correctness": 0.1735,
+        "answer_correctness_n": 49,
+        "verdict_accuracy": null,
+        "verdict_accuracy_n": 0,
+        "faithfulness": 0.5375,
+        "faithfulness_n": 40,
+        "game_context_match_rate": 1.0,
+        "game_context_match_n": 40
+      }
+    },
+    "yes_no_verdict": {
+      "rag_dense_nofilter": {
+        "total_items": 51,
+        "answer_correctness": 0.1863,
+        "answer_correctness_n": 51,
+        "verdict_accuracy": 0.4375,
+        "verdict_accuracy_n": 16,
+        "faithfulness": 0.5196,
+        "faithfulness_n": 51,
+        "game_context_match_rate": 0.902,
+        "game_context_match_n": 51
+      },
+      "rag_dense_filtered": {
+        "total_items": 51,
+        "answer_correctness": 0.1765,
+        "answer_correctness_n": 51,
+        "verdict_accuracy": 0.4375,
+        "verdict_accuracy_n": 16,
+        "faithfulness": 0.549,
+        "faithfulness_n": 51,
+        "game_context_match_rate": 1.0,
+        "game_context_match_n": 51
+      },
+      "rag_hybrid": {
+        "total_items": 51,
+        "answer_correctness": 0.1471,
+        "answer_correctness_n": 51,
+        "verdict_accuracy": 0.3125,
+        "verdict_accuracy_n": 16,
+        "faithfulness": 0.5392,
+        "faithfulness_n": 51,
+        "game_context_match_rate": 1.0,
+        "game_context_match_n": 51
+      },
+      "rag_hybrid_rerank": {
+        "total_items": 51,
+        "answer_correctness": 0.2745,
+        "answer_correctness_n": 51,
+        "verdict_accuracy": 0.4375,
+        "verdict_accuracy_n": 16,
+        "faithfulness": 0.5521,
+        "faithfulness_n": 48,
+        "game_context_match_rate": 1.0,
+        "game_context_match_n": 48
+      }
+    }
+  },
+  "by_game": [
+    {
+      "game_id": "7wonders",
+      "total_items": 10,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.35,
+          "game_context_match_rate": 0.8
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.25,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.35,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.1,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.5,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.1
+    },
+    {
+      "game_id": "agricola",
+      "total_items": 7,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.1429,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.5714,
+          "game_context_match_rate": 1.0
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.1429,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.7143,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.2143,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.4286,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.1429,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.5,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.0
+    },
+    {
+      "game_id": "bang",
+      "total_items": 7,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.5,
+          "game_context_match_rate": 1.0
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.7143,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.5714,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.1429,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.6667,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.1429
+    },
+    {
+      "game_id": "carcassonne",
+      "total_items": 10,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.7,
+          "game_context_match_rate": 0.6
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.05,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.8,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.15,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.7,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.4,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.4,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.4
+    },
+    {
+      "game_id": "catan",
+      "total_items": 10,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.15,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.35,
+          "game_context_match_rate": 0.9
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.15,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.6,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.1,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.55,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.2,
+          "verdict_accuracy": null,
+          "verdict_accuracy_n": 0,
+          "faithfulness": 0.5,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.05
+    },
+    {
+      "game_id": "dominion",
+      "total_items": 10,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.2,
+          "verdict_accuracy": 1.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.4,
+          "game_context_match_rate": 0.9
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": 1.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.35,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": 1.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.25,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.2,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.2778,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.0
+    },
+    {
+      "game_id": "exploding-kittens",
+      "total_items": 7,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.1429,
+          "verdict_accuracy": 1.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.5,
+          "game_context_match_rate": 0.8571
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.1429,
+          "verdict_accuracy": 1.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.6429,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.1429,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.5,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.2143,
+          "verdict_accuracy": 1.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.8571,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.0714
+    },
+    {
+      "game_id": "gloomhaven",
+      "total_items": 7,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.2857,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.5,
+          "game_context_match_rate": 0.8571
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.2857,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.5714,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.5,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.2857,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 1,
+          "faithfulness": 0.7143,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.0
+    },
+    {
+      "game_id": "pandemic",
+      "total_items": 10,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.3,
+          "verdict_accuracy": 0.5,
+          "verdict_accuracy_n": 2,
+          "faithfulness": 0.45,
+          "game_context_match_rate": 1.0
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.2,
+          "verdict_accuracy": 0.5,
+          "verdict_accuracy_n": 2,
+          "faithfulness": 0.4,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.25,
+          "verdict_accuracy": 0.5,
+          "verdict_accuracy_n": 2,
+          "faithfulness": 0.45,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.3,
+          "verdict_accuracy": 0.5,
+          "verdict_accuracy_n": 2,
+          "faithfulness": 0.375,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.0
+    },
+    {
+      "game_id": "splendor",
+      "total_items": 7,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.4286,
+          "verdict_accuracy": 0.75,
+          "verdict_accuracy_n": 4,
+          "faithfulness": 0.7143,
+          "game_context_match_rate": 0.8571
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.2857,
+          "verdict_accuracy": 0.5,
+          "verdict_accuracy_n": 4,
+          "faithfulness": 0.4286,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.4286,
+          "verdict_accuracy": 0.75,
+          "verdict_accuracy_n": 4,
+          "faithfulness": 0.7143,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.4286,
+          "verdict_accuracy": 0.75,
+          "verdict_accuracy_n": 4,
+          "faithfulness": 0.7143,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.0
+    },
+    {
+      "game_id": "ticket-to-ride",
+      "total_items": 8,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.1875,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 3,
+          "faithfulness": 0.5,
+          "game_context_match_rate": 1.0
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.25,
+          "verdict_accuracy": 0.3333,
+          "verdict_accuracy_n": 3,
+          "faithfulness": 0.8125,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.125,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 3,
+          "faithfulness": 0.6875,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.125,
+          "verdict_accuracy": 0.6667,
+          "verdict_accuracy_n": 3,
+          "faithfulness": 0.5714,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": -0.0625
+    },
+    {
+      "game_id": "uno",
+      "total_items": 7,
+      "configs": {
+        "rag_dense_nofilter": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": 0.5,
+          "verdict_accuracy_n": 2,
+          "faithfulness": 0.2143,
+          "game_context_match_rate": 1.0
+        },
+        "rag_dense_filtered": {
+          "answer_correctness": 0.1429,
+          "verdict_accuracy": 0.5,
+          "verdict_accuracy_n": 2,
+          "faithfulness": 0.4286,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid": {
+          "answer_correctness": 0.0,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 2,
+          "faithfulness": 0.2857,
+          "game_context_match_rate": 1.0
+        },
+        "rag_hybrid_rerank": {
+          "answer_correctness": 0.1429,
+          "verdict_accuracy": 0.0,
+          "verdict_accuracy_n": 2,
+          "faithfulness": 0.5714,
+          "game_context_match_rate": 1.0
+        }
+      },
+      "delta_correctness": 0.1429
+    }
+  ],
+  "highlights": {
+    "genuine_improvements": [
+      {
+        "id": "se_009",
+        "game_id": "dominion",
+        "question_title": "Can you use Throne Room to Mine a Copper to a Gold?",
+        "baseline_correctness": 0.0,
+        "full_correctness": 1.0,
+        "gain": 1.0,
+        "docs": [
+          "dominion__hinterlands-card-descriptions",
+          "dominion__intrigue-card-descriptions",
+          "dominion__cornucopia-card-descriptions",
+          "dominion__guilds-card-descriptions",
+          "dominion__villages-vs-silver"
+        ],
+        "reason": "The Chatbot Answer accurately matches the core ruling and key rule conditions of the reference, correctly explaining that using Throne Room on Mine allows trashing one copper to gain a gold."
+      },
+      {
+        "id": "se_011",
+        "game_id": "catan",
+        "question_title": "Can a settlement disrupt roads in Settlers of Catan",
+        "baseline_correctness": 0.0,
+        "full_correctness": 1.0,
+        "gain": 1.0,
+        "docs": [
+          "catan__faq",
+          "catan__land-ho",
+          "catan__glossary"
+        ],
+        "reason": "The Chatbot Answer accurately matches the core ruling and key rule conditions of the reference, stating that a settlement can disrupt an existing road and clarifying the consequences of a broken road."
+      },
+      {
+        "id": "se_035",
+        "game_id": "uno",
+        "question_title": "Didn't Say Uno Before Running Out of Cards",
+        "baseline_correctness": 0.0,
+        "full_correctness": 1.0,
+        "gain": 1.0,
+        "docs": [
+          "uno__game-rules",
+          "uno__cards",
+          "uno__index"
+        ],
+        "reason": "The Chatbot Answer accurately matches the core ruling/conclusion and key rule conditions of the reference, correctly stating that the hand is over and Player 2 has already won, and that Player 1 cannot call them out a..."
+      },
+      {
+        "id": "se_072",
+        "game_id": "bang",
+        "question_title": "Distance between characters",
+        "baseline_correctness": 0.0,
+        "full_correctness": 1.0,
+        "gain": 1.0,
+        "docs": [
+          "bang__game-rules",
+          "bang__cards",
+          "bang__the-characters"
+        ],
+        "reason": "The Chatbot Answer accurately matches the core ruling and key rule conditions of the reference, correctly stating that an eliminated player no longer contributes to distance and that some players will get 'closer' whe..."
+      },
+      {
+        "id": "se_074",
+        "game_id": "splendor",
+        "question_title": "If I have 10 gems, can I still reserve a card?",
+        "baseline_correctness": 0.0,
+        "full_correctness": 1.0,
+        "gain": 1.0,
+        "docs": [
+          "splendor__index",
+          "splendor__game-rules"
+        ],
+        "reason": "The chatbot answer accurately matches the core ruling and key rule conditions of the reference, correctly stating that having 10 gems at the beginning of the turn allows reserving a card and that the rule allows havin..."
+      },
+      {
+        "id": "se_090",
+        "game_id": "ticket-to-ride",
+        "question_title": "Does everyone get to see the color of a train card drawn from the pile?",
+        "baseline_correctness": 0.0,
+        "full_correctness": 1.0,
+        "gain": 1.0,
+        "docs": [
+          "ticket-to-ride__europe",
+          "ticket-to-ride__ussr",
+          "ticket-to-ride__nordic-countries"
+        ],
+        "reason": "The Chatbot Answer accurately matches the core ruling that players do not have to show the color of the train cards drawn from the pile, and correctly cites the specific rule conditions that support this conclusion."
+      },
+      {
+        "id": "se_099",
+        "game_id": "gloomhaven",
+        "question_title": "Is chest loot in \"real gold\" or \"gold tokens\"?",
+        "baseline_correctness": 0.0,
+        "full_correctness": 1.0,
+        "gain": 1.0,
+        "docs": [
+          "gloomhaven__game-rules",
+          "gloomhaven__faq",
+          "gloomhaven__playing-a-campaign"
+        ],
+        "reason": "The Chatbot Answer accurately matches the core ruling and key rule conditions of the reference, correctly stating that the '10 gold' from looting a chest is converted into gold tokens, which are then multiplied based..."
+      },
+      {
+        "id": "se_061",
+        "game_id": "exploding-kittens",
+        "question_title": "What happens to exploded kittens?",
+        "baseline_correctness": 0.0,
+        "full_correctness": 0.5,
+        "gain": 0.5,
+        "docs": [
+          "exploding-kittens__index",
+          "exploding-kittens__game-rules",
+          "exploding-kittens__special-combos"
+        ],
+        "reason": "The Chatbot Answer correctly identifies the initial action when a player is eliminated by an exploding kitten, but fails to address the specific question of what happens to the kitten in the discard pile, which is not..."
+      }
+    ],
+    "error_breakdown_full": {
+      "total_zero_items": 77,
+      "empty_retrieval": {
+        "count": 6,
+        "ids": [
+          "se_004:dominion",
+          "se_019:carcassonne",
+          "se_060:bang",
+          "se_064:catan",
+          "se_066:ticket-to-ride",
+          "se_092:pandemic"
+        ]
+      },
+      "abstention_with_docs": {
+        "count": 24,
+        "ids": [
+          "se_005:pandemic",
+          "se_008:7wonders",
+          "se_020:pandemic",
+          "se_021:7wonders",
+          "se_040:catan",
+          "se_041:dominion",
+          "se_043:carcassonne",
+          "se_046:agricola",
+          "se_047:uno",
+          "se_052:catan",
+          "se_053:dominion",
+          "se_058:agricola",
+          "se_059:uno",
+          "se_065:dominion",
+          "se_070:agricola",
+          "se_077:dominion",
+          "se_078:ticket-to-ride",
+          "se_079:carcassonne",
+          "se_080:pandemic",
+          "se_083:uno",
+          "se_084:bang",
+          "se_088:catan",
+          "se_089:dominion",
+          "se_097:exploding-kittens"
+        ]
+      },
+      "wrong_or_incomplete_answer": {
+        "count": 47,
+        "ids": [
+          "se_002:carcassonne",
+          "se_003:7wonders",
+          "se_006:catan",
+          "se_007:carcassonne",
+          "se_015:pandemic",
+          "se_016:catan",
+          "se_017:dominion",
+          "se_018:ticket-to-ride",
+          "se_022:agricola",
+          "se_023:uno",
+          "se_024:bang",
+          "se_027:gloomhaven",
+          "se_028:catan",
+          "se_029:dominion",
+          "se_030:ticket-to-ride",
+          "se_032:pandemic",
+          "se_033:7wonders",
+          "se_034:agricola",
+          "se_036:bang",
+          "se_037:exploding-kittens",
+          "se_038:splendor",
+          "se_042:ticket-to-ride",
+          "se_045:7wonders",
+          "se_048:bang",
+          "se_049:exploding-kittens",
+          "se_050:splendor",
+          "se_051:gloomhaven",
+          "se_054:ticket-to-ride",
+          "se_057:7wonders",
+          "se_063:gloomhaven",
+          "se_067:carcassonne",
+          "se_068:pandemic",
+          "se_069:7wonders",
+          "se_071:uno",
+          "se_073:exploding-kittens",
+          "se_075:gloomhaven",
+          "se_076:catan",
+          "se_081:7wonders",
+          "se_082:agricola",
+          "se_085:exploding-kittens",
+          "se_086:splendor",
+          "se_087:gloomhaven",
+          "se_093:7wonders",
+          "se_095:uno",
+          "se_096:bang",
+          "se_098:splendor",
+          "se_100:ticket-to-ride"
+        ]
+      },
+      "representative_cases": [
+        {
+          "id": "se_002",
+          "game_id": "carcassonne",
+          "category": "wrong_or_incomplete_answer",
+          "question_title": "There seem to be several different scoring systems for fields/cities in Carcassonne -- which is correct?",
+          "expected_verdict": null,
+          "predicted_verdict": null,
+          "verdict_accuracy": null,
+          "faithfulness": 1.0,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules"
+          ],
+          "reason": "The Chatbot Answer incorrectly states that cities score 2 points per tile used, plus 2 bonus points for each shield or banner, and that fields only score in the final round when adjacent to completed cities, which contradicts the reference."
+        },
+        {
+          "id": "se_003",
+          "game_id": "7wonders",
+          "category": "wrong_or_incomplete_answer",
+          "question_title": "Can a resource card be used more than once in a turn when allowed to build more than one structure?",
+          "expected_verdict": null,
+          "predicted_verdict": null,
+          "verdict_accuracy": null,
+          "faithfulness": 1.0,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "reason": "The Chatbot Answer contradicts the reference, as it states the player cannot use the Mine to pay for both structures, but the reference suggests treating the 2nd wonder's power as a separate turn, allowing the player to use resources onc..."
+        },
+        {
+          "id": "se_006",
+          "game_id": "catan",
+          "category": "wrong_or_incomplete_answer",
+          "question_title": "Does a player win Catan if they forget to count their points?",
+          "expected_verdict": null,
+          "predicted_verdict": null,
+          "verdict_accuracy": null,
+          "faithfulness": 1.0,
+          "docs": [
+            "catan__the-wonders-of-catan",
+            "catan__faq",
+            "catan__game-rules",
+            "catan__glossary",
+            "catan__cloth-for-catan"
+          ],
+          "reason": "The Chatbot Answer incorrectly states that player A has no grounds to be considered a winner, when in fact the rules state that the game ends as soon as a player reaches 10 victory points on their turn, and the first player to achieve th..."
+        },
+        {
+          "id": "se_007",
+          "game_id": "carcassonne",
+          "category": "wrong_or_incomplete_answer",
+          "question_title": "Is it possible to have an unplayable tile?",
+          "expected_verdict": null,
+          "predicted_verdict": null,
+          "verdict_accuracy": null,
+          "faithfulness": 0.0,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules"
+          ],
+          "reason": "The chatbot answer contradicts the reference by stating it's not possible to have an unplayable tile, whereas the reference explicitly states a scenario where a drawn tile has no legal placement."
+        },
+        {
+          "id": "se_005",
+          "game_id": "pandemic",
+          "category": "abstention_with_docs",
+          "question_title": "Why is the Pandemic starting position always Atlanta?",
+          "expected_verdict": null,
+          "predicted_verdict": "NOT_FOUND",
+          "verdict_accuracy": null,
+          "faithfulness": 0.0,
+          "docs": [
+            "pandemic__index"
+          ],
+          "reason": "The Chatbot Answer fails to provide a valid reason for the starting position being Atlanta, whereas the Verified Reference Answer provides a clear explanation based on the game's theme and the role of the CDC."
+        },
+        {
+          "id": "se_008",
+          "game_id": "7wonders",
+          "category": "abstention_with_docs",
+          "question_title": "In Seven Wonders can you use the \"Play card from Discard Piles\" ability to play an age III card?",
+          "expected_verdict": null,
+          "predicted_verdict": "NOT_FOUND",
+          "verdict_accuracy": null,
+          "faithfulness": 0.0,
+          "docs": [
+            "7wonders__index",
+            "7wonders__game-rules"
+          ],
+          "reason": "The Chatbot Answer contradicts the Verified Reference Answer, which states that when playing the wonder on the last turn, you have access to all cards previously discarded, including those from Age III."
+        },
+        {
+          "id": "se_004",
+          "game_id": "dominion",
+          "category": "empty_retrieval",
+          "question_title": "Setup for more than 4 players in Dominion?",
+          "expected_verdict": null,
+          "predicted_verdict": "NOT_FOUND",
+          "verdict_accuracy": null,
+          "faithfulness": null,
+          "docs": [],
+          "reason": "The Chatbot Answer does not provide any information about the setup for 5-6 players in Dominion, contradicting the Verified Reference Answer which outlines specific rules for this scenario."
+        },
+        {
+          "id": "se_019",
+          "game_id": "carcassonne",
+          "category": "empty_retrieval",
+          "question_title": "What expansions for Carcassonne add variety without changing the character too much?",
+          "expected_verdict": null,
+          "predicted_verdict": "NOT_FOUND",
+          "verdict_accuracy": null,
+          "faithfulness": null,
+          "docs": [],
+          "reason": "The Chatbot Answer does not provide any information about Carcassonne expansions, contradicting the Verified Reference Answer which lists several expansions that add variety without changing the character of the game."
+        }
+      ]
+    },
+    "notable_case_se_030": {
+      "id": "se_030",
+      "game_id": "ticket-to-ride",
+      "question_title": "Do you LOSE points for uncompleted destination tickets in Ticket to Ride Japan?",
+      "expected_verdict": "YES",
+      "baseline_verdict": null,
+      "baseline_verdict_accuracy": 0.0,
+      "full_verdict": "YES",
+      "full_verdict_accuracy": 1.0,
+      "full_answer_correctness": 0.0,
+      "full_docs": [
+        "ticket-to-ride__index",
+        "ticket-to-ride__game-rules",
+        "ticket-to-ride__nordic-countries"
+      ],
+      "full_reason": "The Chatbot Answer contradicts the Verified Reference Answer by stating that the base game rules apply to Japan, which is not explicitly mentioned in the Japan instructions and contradicts the implication that the Japan instructions override the base game r..."
+    }
+  },
+  "per_item_matrix": [
+    {
+      "id": "se_001",
+      "game_id": "catan",
+      "question_type": "yes_no_verdict",
+      "question_title": "Do my own villages/cities interrupt my \"longest road\" in Catan?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__glossary",
+            "catan__largest-and-longest",
+            "catan__variants"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq",
+            "catan__glossary",
+            "catan__largest-and-longest"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq",
+            "catan__glossary"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__glossary",
+            "catan__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_002",
+      "game_id": "carcassonne",
+      "question_type": "rule_explanation",
+      "question_title": "There seem to be several different scoring systems for fields/cities in Carcassonne -- which is correct?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__winter-edition",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__game-rules",
+            "carcassonne__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_003",
+      "game_id": "7wonders",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can a resource card be used more than once in a turn when allowed to build more than one structure?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__duel",
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_004",
+      "game_id": "dominion",
+      "question_type": "rule_explanation",
+      "question_title": "Setup for more than 4 players in Dominion?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__intrigue-additional-rules",
+            "dominion__game-rules",
+            "dominion__alchemy",
+            "dominion__prosperity"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__intrigue-additional-rules",
+            "dominion__game-rules",
+            "dominion__alchemy",
+            "dominion__prosperity"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__intrigue-additional-rules",
+            "dominion__expansions",
+            "dominion__prosperity",
+            "dominion__alchemy"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_005",
+      "game_id": "pandemic",
+      "question_type": "rule_explanation",
+      "question_title": "Why is the Pandemic starting position always Atlanta?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules",
+            "pandemic__rapid-response",
+            "pandemic__legacy-season-1"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_006",
+      "game_id": "catan",
+      "question_type": "yes_no_verdict",
+      "question_title": "Does a player win Catan if they forget to count their points?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__game-rules",
+            "catan__the-landing-at-catan",
+            "catan__firestorm",
+            "catan__a-game-of-thrones-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__game-rules",
+            "catan__the-forgotten-tribe",
+            "catan__glossary"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__game-rules",
+            "catan__glossary",
+            "catan__the-forgotten-tribe"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__the-wonders-of-catan",
+            "catan__faq",
+            "catan__game-rules",
+            "catan__glossary",
+            "catan__cloth-for-catan"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_007",
+      "game_id": "carcassonne",
+      "question_type": "yes_no_verdict",
+      "question_title": "Is it possible to have an unplayable tile?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 0.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "azul__game-rules",
+            "azul__joker-tiles",
+            "terraforming-mars__game-rules",
+            "azul__summer-pavilion",
+            "azul__solo-play"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__game-rules",
+            "carcassonne__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_008",
+      "game_id": "7wonders",
+      "question_type": "yes_no_verdict",
+      "question_title": "In Seven Wonders can you use the \"Play card from Discard Piles\" ability to play an age III card?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__leaders",
+            "7wonders__duel"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__index",
+            "7wonders__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_009",
+      "game_id": "dominion",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can you use Throne Room to Mine a Copper to a Gold?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "dominion__intrigue-card-descriptions",
+            "dominion__getting-better-hinterlands",
+            "dominion__prosperity-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "dominion__intrigue-card-descriptions",
+            "dominion__prosperity-card-descriptions",
+            "dominion__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "dominion__intrigue-card-descriptions",
+            "dominion__seaside-card-descriptions",
+            "dominion__hinterlands-card-descriptions",
+            "dominion__cornucopia-card-descriptions",
+            "dominion__prosperity-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__hinterlands-card-descriptions",
+            "dominion__intrigue-card-descriptions",
+            "dominion__cornucopia-card-descriptions",
+            "dominion__guilds-card-descriptions",
+            "dominion__villages-vs-silver"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_010",
+      "game_id": "pandemic",
+      "question_type": "rule_explanation",
+      "question_title": "Clarification of a Pandemic rule involving the Medic",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__the-cure"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__the-cure"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__legacy-season-1",
+            "pandemic__the-cure",
+            "pandemic__iberia"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_011",
+      "game_id": "catan",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can a settlement disrupt roads in Settlers of Catan",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__the-landing-at-catan",
+            "catan__two-players"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__two-players"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "catan__faq",
+            "catan__two-players",
+            "catan__glossary"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "catan__faq",
+            "catan__land-ho",
+            "catan__glossary"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_012",
+      "game_id": "carcassonne",
+      "question_type": "rule_explanation",
+      "question_title": "What Are The Official Rules for Carcassonne: The River?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__winter-edition",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__winter-edition",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__winter-edition",
+            "carcassonne__game-rules",
+            "carcassonne__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_013",
+      "game_id": "7wonders",
+      "question_type": "rule_explanation",
+      "question_title": "What to do when all 3 diplomacy tokens are in use and you need a 4th?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__cities",
+            "7wonders__wonder-pack"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__cities",
+            "7wonders__wonder-pack"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__wonder-pack",
+            "7wonders__cities",
+            "7wonders__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_014",
+      "game_id": "dominion",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can I buy a card without any treasure cards on my hand?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "dominion__adventures",
+            "dominion__hinterlands-card-descriptions",
+            "dominion__beginners-guide",
+            "dominion__game-rules",
+            "dominion__renaissance-project-notes"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__hinterlands-card-descriptions",
+            "dominion__game-rules",
+            "dominion__renaissance-project-notes",
+            "dominion__guilds-card-descriptions",
+            "dominion__prosperity-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__prosperity-card-descriptions",
+            "dominion__game-rules",
+            "dominion__guilds-card-descriptions",
+            "dominion__renaissance-project-notes"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "dominion__guilds-card-descriptions",
+            "dominion__game-rules",
+            "dominion__cards-prosperity"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_015",
+      "game_id": "pandemic",
+      "question_type": "rule_explanation",
+      "question_title": "Why is Pandemic's Bio-terrorist Challenge not recommended with five players?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__index",
+            "pandemic__rapid-response"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_016",
+      "game_id": "catan",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can there be two winners at the same time in Catan?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq",
+            "catan__glossary",
+            "catan__variants"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq",
+            "catan__glossary",
+            "catan__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq",
+            "catan__glossary",
+            "catan__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq",
+            "catan__two-players",
+            "catan__throught-the-desert",
+            "catan__initial-setup"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_017",
+      "game_id": "dominion",
+      "question_type": "rule_explanation",
+      "question_title": "If I buy a Mint, do I still get to use the coins from the treasures I played that turn to buy a Grand Market?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 0.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__prosperity-card-descriptions",
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__prosperity-card-descriptions",
+            "dominion__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__prosperity-card-descriptions",
+            "dominion__cards-prosperity"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "dominion__prosperity-card-descriptions",
+            "dominion__cards-prosperity"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_018",
+      "game_id": "ticket-to-ride",
+      "question_type": "yes_no_verdict",
+      "question_title": "Is the \"Longest Route\" in Ticket to Ride determined by train cars or cities?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__uk",
+            "ticket-to-ride__editions",
+            "ticket-to-ride__strategy"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__europe",
+            "ticket-to-ride__canada"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__europe",
+            "ticket-to-ride__canada",
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__canada",
+            "ticket-to-ride__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_019",
+      "game_id": "carcassonne",
+      "question_type": "rule_explanation",
+      "question_title": "What expansions for Carcassonne add variety without changing the character too much?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__winter-edition"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__winter-edition"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__winter-edition",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_020",
+      "game_id": "pandemic",
+      "question_type": "yes_no_verdict",
+      "question_title": "In Pandemic, do certain setup and card order combinations make it impossible to win?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__tips",
+            "pandemic__index",
+            "pandemic__the-cure",
+            "pandemic__game-rules",
+            "pandemic__contagion"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_021",
+      "game_id": "7wonders",
+      "question_type": "yes_no_verdict",
+      "question_title": "Are \"East trading post\" and \"West trading post\" considered identical structures?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 0.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "catan__faq",
+            "catan__seafarers-game-rules",
+            "catan__traders-and-barbarians-game-rules",
+            "catan__trade",
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__scoring"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_022",
+      "game_id": "agricola",
+      "question_type": "rule_explanation",
+      "question_title": "Good General Strategies for Agricola?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__index",
+            "agricola__game-rules",
+            "agricola__getting-better"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__index",
+            "agricola__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__game-rules",
+            "agricola__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__game-rules",
+            "agricola__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_023",
+      "game_id": "uno",
+      "question_type": "rule_explanation",
+      "question_title": "How quickly does a player have to say \"Uno\" to avoid drawing extra cards?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__my-first-uno",
+            "uno__game-rules",
+            "uno__flash-game-rules",
+            "uno__unocorns-game-rules",
+            "uno__mod-game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__game-rules",
+            "uno__cards"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_024",
+      "game_id": "bang",
+      "question_type": "rule_explanation",
+      "question_title": "If Calamity Janet has a Barrel, can she use it to avoid Indians?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__cards",
+            "bang__two-player-rules",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__cards",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__cards",
+            "bang__index",
+            "bang__the-characters"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__the-characters",
+            "bang__index",
+            "bang__cards"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_025",
+      "game_id": "exploding-kittens",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can I Nope a Defuse?",
+      "expected_verdict": "NO",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "exploding-kittens__exploding-kittens-party-pack",
+            "exploding-kittens__game-rules",
+            "exploding-kittens__quarantined-kittens"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "exploding-kittens__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "exploding-kittens__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_026",
+      "game_id": "splendor",
+      "question_type": "yes_no_verdict",
+      "question_title": "Do I need to get a noble in order to win Splendor?",
+      "expected_verdict": "NO",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__cites-of-splendor"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__index",
+            "splendor__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_027",
+      "game_id": "gloomhaven",
+      "question_type": "yes_no_verdict",
+      "question_title": "Do I retaliate against a missed attack?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_028",
+      "game_id": "catan",
+      "question_type": "yes_no_verdict",
+      "question_title": "In Catan, can I ask how many cards are in a player's hand?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "catan__faq",
+            "catan__the-pirate-islands",
+            "catan__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_029",
+      "game_id": "dominion",
+      "question_type": "rule_explanation",
+      "question_title": "Dominion: When to use Platinum and Colony",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__prosperity-card-descriptions",
+            "dominion__beginners-guide",
+            "dominion__prosperity"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__prosperity-card-descriptions",
+            "dominion__cards-prosperity"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__prosperity-card-descriptions",
+            "dominion__cards-prosperity"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__prosperity-card-descriptions",
+            "dominion__cards-prosperity"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_030",
+      "game_id": "ticket-to-ride",
+      "question_type": "yes_no_verdict",
+      "question_title": "Do you LOSE points for uncompleted destination tickets in Ticket to Ride Japan?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.5,
+          "verd": 0.0,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__uk",
+            "ticket-to-ride__ussr",
+            "ticket-to-ride__nordic-countries",
+            "ticket-to-ride__card-game-rules",
+            "ticket-to-ride__europe"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__ussr",
+            "ticket-to-ride__nordic-countries",
+            "ticket-to-ride__europe",
+            "ticket-to-ride__germany"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": 0.0,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__nordic-countries",
+            "ticket-to-ride__germany",
+            "ticket-to-ride__index",
+            "ticket-to-ride__ussr"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "ticket-to-ride__index",
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__nordic-countries"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_031",
+      "game_id": "carcassonne",
+      "question_type": "rule_explanation",
+      "question_title": "If I am building a road and I use the same tile twice, do I count that tile twice in order to determine the length of the road?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 0.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__largest-and-longest",
+            "catan__game-rules",
+            "catan__glossary"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__winter-edition",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__game-rules",
+            "carcassonne__winter-edition"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_032",
+      "game_id": "pandemic",
+      "question_type": "rule_explanation",
+      "question_title": "Pandemic and Forbidden Island - How similar are they?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules",
+            "pandemic__contagion"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__index",
+            "pandemic__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_033",
+      "game_id": "7wonders",
+      "question_type": "rule_explanation",
+      "question_title": "What should you do when someone mistakenly builds the same building twice?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__duel"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__index",
+            "7wonders__scoring"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_034",
+      "game_id": "agricola",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can you throw animals into the stewpot if you don't have enough pasture room for any of them?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__actions",
+            "agricola__getting-better",
+            "agricola__beginners-guide"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "agricola__actions",
+            "agricola__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__actions",
+            "agricola__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "agricola__game-rules",
+            "agricola__actions"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_035",
+      "game_id": "uno",
+      "question_type": "rule_explanation",
+      "question_title": "Didn't Say Uno Before Running Out of Cards",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__unocorns-game-rules",
+            "uno__my-first-uno",
+            "uno__mod-game-rules",
+            "uno__flash-game-rules",
+            "uno__splash-game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__index",
+            "uno__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__game-rules",
+            "uno__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__game-rules",
+            "uno__cards",
+            "uno__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_036",
+      "game_id": "bang",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can I play a Beer to no effect in Bang?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__cards",
+            "bang__the-bullet",
+            "bang__game-rules",
+            "bang__two-player-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "bang__cards",
+            "bang__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__cards",
+            "bang__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__cards",
+            "bang__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_037",
+      "game_id": "exploding-kittens",
+      "question_type": "rule_explanation",
+      "question_title": "Running out of cards in Exploding Kittens",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__exploding-kittens-party-pack",
+            "exploding-kittens__imploding-kittens"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__special-combos"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_038",
+      "game_id": "splendor",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can you be visited by more than one Noble in Splendor?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__cites-of-splendor"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "splendor__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_039",
+      "game_id": "gloomhaven",
+      "question_type": "yes_no_verdict",
+      "question_title": "Does it count as me landing the killing blow if a monster dies to a Wound that I inflicted?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "CONDITIONAL",
+          "docs": [
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "CONDITIONAL",
+          "docs": [
+            "gloomhaven__faq"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_040",
+      "game_id": "catan",
+      "question_type": "rule_explanation",
+      "question_title": "When I put the robber on someone in Settlers of Catan, does the resource I take HAVE to be random?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__game-rules",
+            "catan__two-players",
+            "catan__cities-and-knights-politics-cards",
+            "catan__the-builders-of-catan",
+            "catan__the-helpers-of-catan"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__game-rules",
+            "catan__two-players",
+            "catan__initial-setup"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "catan__initial-setup",
+            "catan__game-rules",
+            "catan__two-players"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "catan__two-players",
+            "catan__initial-setup"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_041",
+      "game_id": "dominion",
+      "question_type": "rule_explanation",
+      "question_title": "What is a safe and accurate technique for shuffling cards?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__beginners-guide",
+            "dominion__adventures",
+            "dominion__using-plus-cards-with-the-last-action",
+            "dominion__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__using-plus-cards-with-the-last-action",
+            "dominion__game-rules",
+            "dominion__renaissance-project-notes",
+            "dominion__guilds-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__index",
+            "dominion__game-rules",
+            "dominion__alchemy-card-descriptions",
+            "dominion__dark-ages-card-descriptions",
+            "dominion__guilds-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__dark-ages-card-descriptions",
+            "dominion__guilds-card-descriptions",
+            "dominion__seaside-card-descriptions",
+            "dominion__cornucopia-card-descriptions",
+            "dominion__hinterlands-card-descriptions"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_042",
+      "game_id": "ticket-to-ride",
+      "question_type": "rule_explanation",
+      "question_title": "How can we remember to score points for claimed routes?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__uk",
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__index",
+            "ticket-to-ride__nordic-countries"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__index",
+            "ticket-to-ride__nordic-countries"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__europe",
+            "ticket-to-ride__nordic-countries",
+            "ticket-to-ride__ussr",
+            "ticket-to-ride__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__europe",
+            "ticket-to-ride__germany",
+            "ticket-to-ride__nordic-countries"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_043",
+      "game_id": "carcassonne",
+      "question_type": "rule_explanation",
+      "question_title": "How To Trap Meeples In 2-Player Carcassonne?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 0.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__tips",
+            "catan__cities-and-knights-strategy-guide",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__game-rules",
+            "carcassonne__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_044",
+      "game_id": "pandemic",
+      "question_type": "yes_no_verdict",
+      "question_title": "Does the medic remove cubes of the final cured disease (and thus eradicate it) before the game ends in a win?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__legacy-season-1",
+            "pandemic__the-cure"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_045",
+      "game_id": "7wonders",
+      "question_type": "rule_explanation",
+      "question_title": "What is meant by \"built\" regarding the Vineyard card?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 0.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules",
+            "dominion__alchemy-card-descriptions",
+            "7wonders__duel",
+            "catan__glossary"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_046",
+      "game_id": "agricola",
+      "question_type": "rule_explanation",
+      "question_title": "What are the most busted cards in Agricola?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__getting-better",
+            "agricola__index"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__index",
+            "agricola__game-rules",
+            "agricola__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__game-rules",
+            "agricola__index",
+            "agricola__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__game-rules",
+            "agricola__cards",
+            "agricola__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_047",
+      "game_id": "uno",
+      "question_type": "yes_no_verdict",
+      "question_title": "Is there a penalty for misplaying?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__game-rules",
+            "uno__mod-game-rules",
+            "uno__splash-game-rules",
+            "uno__unocorns-game-rules",
+            "uno__flash-game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "uno__game-rules",
+            "uno__index",
+            "uno__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "uno__game-rules",
+            "uno__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "uno__game-rules",
+            "uno__index",
+            "uno__cards"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_048",
+      "game_id": "bang",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can a Barrel block Gatling?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__cards",
+            "bang__two-player-rules",
+            "bang__dodge-city"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__cards",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__cards",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__index",
+            "bang__the-characters",
+            "bang__cards"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_049",
+      "game_id": "exploding-kittens",
+      "question_type": "yes_no_verdict",
+      "question_title": "Do you need to show what you draw?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "exploding-kittens__quarantined-kittens",
+            "exploding-kittens__streaking-kittens",
+            "exploding-kittens__game-rules",
+            "exploding-kittens__exploding-kittens-party-pack"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "exploding-kittens__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__index",
+            "exploding-kittens__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_050",
+      "game_id": "splendor",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can you take 2 gems of the same kind for 2-3 players?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 0.0,
+          "pred_verdict": "CONDITIONAL",
+          "docs": [
+            "splendor__game-rules",
+            "catan__faq",
+            "6-nimmt__variants",
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "splendor__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "splendor__index",
+            "splendor__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_051",
+      "game_id": "gloomhaven",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can I switch perks?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "gloomhaven__playing-a-campaign",
+            "gloomhaven__faq",
+            "gloomhaven__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_052",
+      "game_id": "catan",
+      "question_type": "rule_explanation",
+      "question_title": "In Catan, how to ensure nobody lies when monopoly card is played?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 0.0,
+          "pred_verdict": null,
+          "docs": [
+            "monopoly__cheaters-edition",
+            "catan__faq"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__trade"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__trade"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "catan__trade",
+            "catan__faq",
+            "catan__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_053",
+      "game_id": "dominion",
+      "question_type": "rule_explanation",
+      "question_title": "When should Curses be used?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__beginners-guide",
+            "dominion__guilds-card-descriptions",
+            "dominion__nocturne-non-supply-cards",
+            "dominion__intrigue-card-descriptions",
+            "dominion__nocturne-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__guilds-card-descriptions",
+            "dominion__nocturne-non-supply-cards",
+            "dominion__intrigue-card-descriptions",
+            "dominion__nocturne-card-descriptions",
+            "dominion__prosperity-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "dominion__guilds-card-descriptions",
+            "dominion__intrigue-card-descriptions",
+            "dominion__alchemy-card-descriptions",
+            "dominion__hinterlands-card-descriptions",
+            "dominion__seaside-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__empires-events-and-landmark-notes",
+            "dominion__intrigue-card-descriptions",
+            "dominion__cornucopia-card-descriptions",
+            "dominion__seaside-card-descriptions"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_054",
+      "game_id": "ticket-to-ride",
+      "question_type": "rule_explanation",
+      "question_title": "What is the maximum score in Ticket to Ride USA, and how to aim towards it?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "ticket-to-ride__uk",
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__new-york",
+            "ticket-to-ride__index",
+            "ticket-to-ride__card-game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__index",
+            "ticket-to-ride__nordic-countries",
+            "ticket-to-ride__europe"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__index",
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__europe",
+            "ticket-to-ride__nordic-countries"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__index",
+            "ticket-to-ride__nordic-countries"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_055",
+      "game_id": "carcassonne",
+      "question_type": "rule_explanation",
+      "question_title": "Carcassonne: The River II playable/worth it without River I?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 0.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "catan__lost-tribes-of-catan",
+            "dominion__getting-better-hinterlands",
+            "carcassonne__winter-edition",
+            "carcassonne__index",
+            "root__riverfolk-expansion"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.5,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__winter-edition",
+            "carcassonne__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.5,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_056",
+      "game_id": "pandemic",
+      "question_type": "yes_no_verdict",
+      "question_title": "Does the Medic need to wait until their next turn to remove cubes when another player researches a cure?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__legacy-season-1",
+            "pandemic__game-rules",
+            "pandemic__the-cure"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_057",
+      "game_id": "7wonders",
+      "question_type": "rule_explanation",
+      "question_title": "What are the important differences for games with 3, 4, 5, 6 and 7 players?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__getting-better",
+            "7wonders__game-rules",
+            "7wonders__index"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__index",
+            "7wonders__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_058",
+      "game_id": "agricola",
+      "question_type": "rule_explanation",
+      "question_title": "How do you pronounce Agricola?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__index",
+            "agricola__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__index",
+            "agricola__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__game-rules",
+            "agricola__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__index",
+            "agricola__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_059",
+      "game_id": "uno",
+      "question_type": "rule_explanation",
+      "question_title": "How is an Uno stalemate handled?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "uno__power-grab-game-rules",
+            "uno__game-rules",
+            "uno__my-first-uno",
+            "uno__color-add-game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "uno__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "uno__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "uno__index",
+            "uno__game-rules",
+            "uno__cards"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_060",
+      "game_id": "bang",
+      "question_type": "yes_no_verdict",
+      "question_title": "Is there an instant win condition by abusing a loophole in Bang?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__the-bullet",
+            "bang__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__the-bullet",
+            "bang__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__the-bullet",
+            "bang__game-rules",
+            "bang__dodge-city"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_061",
+      "game_id": "exploding-kittens",
+      "question_type": "rule_explanation",
+      "question_title": "What happens to exploded kittens?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__streaking-kittens",
+            "exploding-kittens__exploding-kittens-party-pack",
+            "exploding-kittens__special-combos"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__special-combos"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.5,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__index",
+            "exploding-kittens__game-rules",
+            "exploding-kittens__special-combos"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_062",
+      "game_id": "splendor",
+      "question_type": "yes_no_verdict",
+      "question_title": "Do you add a new noble if one is taken?",
+      "expected_verdict": "NO",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "splendor__game-rules",
+            "splendor__cites-of-splendor"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_063",
+      "game_id": "gloomhaven",
+      "question_type": "rule_explanation",
+      "question_title": "Gloomhaven: road events and scenario reset",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__playing-a-campaign"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__playing-a-campaign"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__playing-a-campaign",
+            "gloomhaven__first-game-setup-guide"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__playing-a-campaign",
+            "gloomhaven__campaign-overview"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_064",
+      "game_id": "catan",
+      "question_type": "rule_explanation",
+      "question_title": "Which of the 5 resources in Settlers of Catan (base version) is most important? Why?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__cities-and-knights-strategic-considerations",
+            "catan__tips",
+            "catan__initial-setup",
+            "catan__cities-and-knights-strategy-guide"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__cities-and-knights-strategic-considerations",
+            "catan__tips",
+            "catan__initial-setup",
+            "catan__cities-and-knights-strategy-guide"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__cities-and-knights-strategy-guide",
+            "catan__initial-setup",
+            "catan__cities-and-knights-strategic-considerations",
+            "catan__strategies"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_065",
+      "game_id": "dominion",
+      "question_type": "yes_no_verdict",
+      "question_title": "Are there other sources of suggested sets?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "dominion__beginners-guide",
+            "dominion__getting-better-hinterlands",
+            "dominion__guilds"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__empires-card-descriptions",
+            "dominion__index",
+            "dominion__guilds-card-descriptions",
+            "dominion__hinterlands-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__empires-card-descriptions",
+            "dominion__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__cornucopia-card-descriptions",
+            "dominion__empires-card-descriptions",
+            "dominion__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_066",
+      "game_id": "ticket-to-ride",
+      "question_type": "yes_no_verdict",
+      "question_title": "Are there any differences between the Ticket to Ride games I should take into account when choosing one?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__editions"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__editions"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__editions",
+            "ticket-to-ride__uk"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_067",
+      "game_id": "carcassonne",
+      "question_type": "rule_explanation",
+      "question_title": "How the game actually end for Carcassonne?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__my-first-carcassonne",
+            "carcassonne__game-rules",
+            "carcassonne__winter-edition"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__game-rules",
+            "carcassonne__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__game-rules",
+            "carcassonne__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__game-rules",
+            "carcassonne__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_068",
+      "game_id": "pandemic",
+      "question_type": "rule_explanation",
+      "question_title": "Exchanging Cards in Pandemic",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__iberia",
+            "pandemic__legacy-season-1"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_069",
+      "game_id": "7wonders",
+      "question_type": "yes_no_verdict",
+      "question_title": "In Seven-Wonders Can I buy resources that were built by my neighbors this turn?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__duel"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__index",
+            "7wonders__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_070",
+      "game_id": "agricola",
+      "question_type": "rule_explanation",
+      "question_title": "How does the Outrider work in Agricola?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__getting-better",
+            "agricola__game-rules",
+            "agricola__actions"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__game-rules",
+            "agricola__actions",
+            "agricola__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.5,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__actions",
+            "agricola__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "agricola__game-rules",
+            "agricola__actions",
+            "agricola__index",
+            "agricola__cards"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_071",
+      "game_id": "uno",
+      "question_type": "yes_no_verdict",
+      "question_title": "Is it valid to place Draw 4 on a Draw 4, while having the colour set by the first Draw 4?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__game-rules",
+            "uno__color-add-game-rules",
+            "uno__splash-game-rules",
+            "uno__flash-game-rules",
+            "uno__mod-game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__game-rules",
+            "uno__index",
+            "uno__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__game-rules",
+            "uno__index",
+            "uno__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "uno__cards",
+            "uno__game-rules",
+            "uno__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_072",
+      "game_id": "bang",
+      "question_type": "rule_explanation",
+      "question_title": "Distance between characters",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__game-rules",
+            "bang__the-bullet",
+            "bang__cards",
+            "bang__two-player-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "bang__game-rules",
+            "bang__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__game-rules",
+            "bang__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__game-rules",
+            "bang__cards",
+            "bang__the-characters"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_073",
+      "game_id": "exploding-kittens",
+      "question_type": "yes_no_verdict",
+      "question_title": "Playing pairs of non-cat cards",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 0.0,
+          "pred_verdict": "CONDITIONAL",
+          "docs": [
+            "exploding-kittens__game-rules",
+            "uno__variants",
+            "uno__unocorns-game-rules",
+            "exploding-kittens__exploding-kittens-party-pack"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__index",
+            "exploding-kittens__special-combos"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__index",
+            "exploding-kittens__special-combos"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_074",
+      "game_id": "splendor",
+      "question_type": "yes_no_verdict",
+      "question_title": "If I have 10 gems, can I still reserve a card?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__cites-of-splendor",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "splendor__index",
+            "splendor__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_075",
+      "game_id": "gloomhaven",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can I select which ability to use on my second card after using the first card?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__game-rules",
+            "gloomhaven__cards",
+            "gloomhaven__beginners-guide",
+            "gloomhaven__index",
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "gloomhaven__game-rules",
+            "gloomhaven__cards",
+            "gloomhaven__index",
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__game-rules",
+            "gloomhaven__cards",
+            "gloomhaven__faq",
+            "gloomhaven__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "gloomhaven__index",
+            "gloomhaven__cards",
+            "gloomhaven__faq",
+            "gloomhaven__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_076",
+      "game_id": "catan",
+      "question_type": "yes_no_verdict",
+      "question_title": "Is giving resources away for free allowed?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq",
+            "catan__trade"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq",
+            "catan__trade"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "catan__faq",
+            "catan__trade"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__faq",
+            "catan__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_077",
+      "game_id": "dominion",
+      "question_type": "rule_explanation",
+      "question_title": "I have the Dominion base set only, in what order should I buy the expansions?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__index",
+            "dominion__tips-to-buy-action-cards",
+            "dominion__adventures",
+            "dominion__getting-better",
+            "dominion__starting-setup"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__index",
+            "dominion__starting-setup"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__index",
+            "dominion__starting-setup"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_078",
+      "game_id": "ticket-to-ride",
+      "question_type": "yes_no_verdict",
+      "question_title": "At the end of the game, can you play a route that is longer than your number of trains?",
+      "expected_verdict": "NO",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "ticket-to-ride__card-game-rules",
+            "ticket-to-ride__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "ticket-to-ride__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__europe",
+            "ticket-to-ride__ussr"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "ticket-to-ride__index",
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__ussr"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_079",
+      "game_id": "carcassonne",
+      "question_type": "rule_explanation",
+      "question_title": "Carcassone City Crossing pieces",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__hill-and-sheep",
+            "carcassonne__winter-edition"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "carcassonne__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_080",
+      "game_id": "pandemic",
+      "question_type": "yes_no_verdict",
+      "question_title": "Are the (player) cards in your hand supposed to be face up or not?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__iberia",
+            "pandemic__rising-tide",
+            "pandemic__fall-of-rome",
+            "pandemic__legacy-season-1"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.5,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__game-rules",
+            "pandemic__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_081",
+      "game_id": "7wonders",
+      "question_type": "yes_no_verdict",
+      "question_title": "In 7 Wonders, does getting a VP for all yellow cards include the card mentioning it?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "7wonders__duel",
+            "7wonders__getting-better",
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_082",
+      "game_id": "agricola",
+      "question_type": "yes_no_verdict",
+      "question_title": "Does each stable in a pasture double the number of animals allowed?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__actions",
+            "agricola__scoring"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__actions",
+            "agricola__scoring"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__actions",
+            "agricola__scoring"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "agricola__actions",
+            "agricola__game-rules",
+            "agricola__scoring"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_083",
+      "game_id": "uno",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can you win a two player Uno game by playing a skip card then your final card?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "uno__spin-game-rules",
+            "uno__flip-game-rules",
+            "uno__strategies",
+            "uno__color-add-game-rules",
+            "uno__unocorns-game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "uno__game-rules",
+            "uno__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "uno__game-rules",
+            "uno__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "uno__game-rules",
+            "uno__cards",
+            "uno__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_084",
+      "game_id": "bang",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can You Shoot Yourself in Bang?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__cards",
+            "bang__the-bullet",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__cards",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__cards",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "bang__index",
+            "bang__cards",
+            "bang__the-characters"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_085",
+      "game_id": "exploding-kittens",
+      "question_type": "rule_explanation",
+      "question_title": "Effect of nope card mid attack",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__exploding-kittens-party-pack",
+            "exploding-kittens__quarantined-kittens"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_086",
+      "game_id": "splendor",
+      "question_type": "yes_no_verdict",
+      "question_title": "Splendor: can I use gem coins instead of development cards?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index",
+            "splendor__cites-of-splendor"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__index",
+            "splendor__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__index",
+            "splendor__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_087",
+      "game_id": "gloomhaven",
+      "question_type": "rule_explanation",
+      "question_title": "Gloomhaven - movement dance to gain momentum",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__game-rules",
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__game-rules",
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "gloomhaven__game-rules",
+            "gloomhaven__faq"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "gloomhaven__game-rules",
+            "gloomhaven__faq"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_088",
+      "game_id": "catan",
+      "question_type": "rule_explanation",
+      "question_title": "Which resources are better at the start of a Catan game?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.5,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__strategies",
+            "catan__cities-and-knights-strategic-considerations"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.5,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__game-rules",
+            "catan__initial-setup"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "catan__initial-setup",
+            "catan__game-rules",
+            "catan__glossary"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "catan__glossary",
+            "catan__initial-setup",
+            "catan__faq",
+            "catan__the-wonders-of-catan"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_089",
+      "game_id": "dominion",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can I use sleeve protectors for Dominion cards and still fit them back into the box?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__empires",
+            "dominion__adventures-upgrade-descriptions",
+            "dominion__index",
+            "dominion__dark-ages-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__adventures-upgrade-descriptions",
+            "dominion__index",
+            "dominion__dark-ages-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__nocturne-non-supply-cards",
+            "dominion__adventures-upgrade-descriptions",
+            "dominion__index",
+            "dominion__seaside-card-descriptions"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "dominion__index",
+            "dominion__game-rules",
+            "dominion__alchemy-card-descriptions"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_090",
+      "game_id": "ticket-to-ride",
+      "question_type": "yes_no_verdict",
+      "question_title": "Does everyone get to see the color of a train card drawn from the pile?",
+      "expected_verdict": "NO",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "YES",
+          "docs": [
+            "ticket-to-ride__card-game-rules",
+            "ticket-to-ride__europe",
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__germany"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "ticket-to-ride__europe",
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__germany",
+            "ticket-to-ride__ussr"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "ticket-to-ride__europe",
+            "ticket-to-ride__ussr",
+            "ticket-to-ride__germany",
+            "ticket-to-ride__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": 1.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "ticket-to-ride__europe",
+            "ticket-to-ride__ussr",
+            "ticket-to-ride__nordic-countries"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_091",
+      "game_id": "carcassonne",
+      "question_type": "yes_no_verdict",
+      "question_title": "Do I use the original start tile when playing The River?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules",
+            "carcassonne__winter-edition",
+            "carcassonne__my-first-carcassonne"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules",
+            "carcassonne__winter-edition",
+            "carcassonne__my-first-carcassonne"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "carcassonne__index",
+            "carcassonne__game-rules",
+            "carcassonne__winter-edition",
+            "carcassonne__my-first-carcassonne"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_092",
+      "game_id": "pandemic",
+      "question_type": "rule_explanation",
+      "question_title": "What are the differences between Pandemic and Pandemic 2013?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__legacy-season-1",
+            "pandemic__contagion"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__legacy-season-1",
+            "pandemic__contagion"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "pandemic__contagion",
+            "pandemic__iberia",
+            "pandemic__legacy-season-1",
+            "pandemic__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": null,
+          "match": null,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_093",
+      "game_id": "7wonders",
+      "question_type": "rule_explanation",
+      "question_title": "Rules to decide which wonder side (A or B) to play in 7 Wonders?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules",
+            "7wonders__getting-better",
+            "7wonders__duel",
+            "7wonders__leaders"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "7wonders__game-rules"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_094",
+      "game_id": "agricola",
+      "question_type": "rule_explanation",
+      "question_title": "Agricola - After/Also rule",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "agricola__actions",
+            "agricola__game-rules",
+            "agricola__cards"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "agricola__actions",
+            "agricola__game-rules",
+            "agricola__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "agricola__actions",
+            "agricola__cards",
+            "agricola__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "agricola__actions",
+            "agricola__cards",
+            "agricola__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_095",
+      "game_id": "uno",
+      "question_type": "yes_no_verdict",
+      "question_title": "In UNO, is it legal to throw a Draw 4 card that you just picked up on purpose?",
+      "expected_verdict": "YES",
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "uno__game-rules",
+            "uno__mod-game-rules",
+            "uno__flash-game-rules",
+            "uno__splash-game-rules",
+            "uno__wild-jackpot-game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "uno__game-rules",
+            "uno__index",
+            "uno__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "uno__game-rules",
+            "uno__index",
+            "uno__cards"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": 0.0,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "uno__game-rules",
+            "uno__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_096",
+      "game_id": "bang",
+      "question_type": "yes_no_verdict",
+      "question_title": "Does Jourdonnais's ability negate all or half of Slab the Killer's attack on a successful draw?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__cards",
+            "bang__the-characters",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__cards",
+            "bang__the-characters",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "bang__cards",
+            "bang__the-characters",
+            "bang__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "CONDITIONAL",
+          "docs": [
+            "bang__the-characters",
+            "bang__cards"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_097",
+      "game_id": "exploding-kittens",
+      "question_type": "rule_explanation",
+      "question_title": "In Exploding Kittens, how do you know that another player got the exploding kitten?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "exploding-kittens__index",
+            "exploding-kittens__game-rules",
+            "exploding-kittens__exploding-kittens-party-pack",
+            "exploding-kittens__quarantined-kittens"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "exploding-kittens__index",
+            "exploding-kittens__game-rules",
+            "exploding-kittens__special-combos"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__index",
+            "exploding-kittens__special-combos"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "exploding-kittens__game-rules",
+            "exploding-kittens__special-combos",
+            "exploding-kittens__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_098",
+      "game_id": "splendor",
+      "question_type": "rule_explanation",
+      "question_title": "Handling dwindling supplies in Splendor",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "splendor__game-rules",
+            "splendor__cites-of-splendor"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "splendor__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NO",
+          "docs": [
+            "splendor__game-rules",
+            "splendor__index"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_099",
+      "game_id": "gloomhaven",
+      "question_type": "yes_no_verdict",
+      "question_title": "Is chest loot in \"real gold\" or \"gold tokens\"?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 0.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "catan__pirate-lairs",
+            "catan__land-ho",
+            "gloomhaven__faq",
+            "gloomhaven__game-rules",
+            "clank__game-rules"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.0,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 0.5,
+          "match": 1.0,
+          "pred_verdict": "NOT_FOUND",
+          "docs": [
+            "gloomhaven__faq",
+            "gloomhaven__playing-a-campaign",
+            "gloomhaven__game-rules"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "gloomhaven__game-rules",
+            "gloomhaven__faq",
+            "gloomhaven__playing-a-campaign"
+          ],
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "se_100",
+      "game_id": "ticket-to-ride",
+      "question_type": "rule_explanation",
+      "question_title": "How should the final round be carried out in Ticket To Ride?",
+      "expected_verdict": null,
+      "configs": {
+        "rag_dense_nofilter": {
+          "corr": 1.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__first-journey",
+            "ticket-to-ride__europe",
+            "ticket-to-ride__nordic-countries"
+          ],
+          "error": null
+        },
+        "rag_dense_filtered": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__europe",
+            "ticket-to-ride__nordic-countries",
+            "ticket-to-ride__germany"
+          ],
+          "error": null
+        },
+        "rag_hybrid": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__europe",
+            "ticket-to-ride__nordic-countries",
+            "ticket-to-ride__germany",
+            "ticket-to-ride__ussr",
+            "ticket-to-ride__seattle"
+          ],
+          "error": null
+        },
+        "rag_hybrid_rerank": {
+          "corr": 0.0,
+          "verd": null,
+          "faith": 1.0,
+          "match": 1.0,
+          "pred_verdict": null,
+          "docs": [
+            "ticket-to-ride__game-rules",
+            "ticket-to-ride__ussr"
+          ],
+          "error": null
+        }
+      }
+    }
+  ]
+}

@@ -29,6 +29,7 @@ Thumbs.db
 /data/eval/*
 !/data/eval/eval_dataset.jsonl
 !/data/eval/dataset_summary.json
+!/data/eval/eval_consolidated.json
 
 # Local LLM weights
 /models/

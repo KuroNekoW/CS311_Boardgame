@@ -47,3 +47,19 @@ Sau khi đã chạy Qdrant (`docker compose up -d qdrant`), index chunks (`scrip
 ```
 
 > **Lưu ý về `--judge`:** Hỗ trợ `--judge gemini` (cần `GEMINI_API_KEY`), `--judge openai` (cần `OPENAI_API_KEY`), `--judge local` (chạy trực tiếp bằng GGUF local không cần API ngoài), hoặc `--judge mock` để test nhanh pipeline.
+
+## 5. Kết quả thực nghiệm & Ablation Study
+
+Đã hoàn tất chạy trọn bộ **4 cấu hình × 100 câu hỏi Golden Eval** trên **2× Tesla T4 (15 GB VRAM/GPU)** với Cross-Family Local GPU Judge **`Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf`** (GPU 1) chấm cho Chatbot **`Qwen3-4B-Q4_K_M.gguf`** (GPU 0, `n_ctx=8192`, `/no_think`, JSON/citation sanitization), đạt **0/400 lỗi runtime**:
+
+| Cấu hình | Raw Corr | Strict-Adj (`NOT_FOUND=0`) | Answered-Only Corr | Verdict Acc (`n=16`) | Faithfulness | Game Match | Errors |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `rag_dense_nofilter` | `0.150` | `0.140` | `0.192` (`n=73`) | `0.438` | `0.475` | `0.890` | `0` |
+| `rag_dense_filtered` | `0.130` | `0.110` | `0.153` (`n=72`) | `0.438` | **`0.550`** | **`1.000`** | `0` |
+| `rag_hybrid` | `0.115` | `0.100` | `0.141` (`n=71`) | `0.312` | `0.495` | **`1.000`** | `0` |
+| **`rag_hybrid_rerank`** | **`0.225`** | **`0.155`** | **`0.246`** (`n=63`) | `0.438` | `0.545` (`n=88`) | **`1.000`** (`n=88`) | **`0`** |
+
+Xem phân tích chi tiết (hiệu chuẩn Judge, phân tích theo `question_type`, bảng 12 boardgame, *Error Analysis* & hướng cải thiện) và tài nguyên tái lập:
+- **Báo cáo đầy đủ:** [`docs/EVAL_REPORT.md`](EVAL_REPORT.md)
+- **Dữ liệu tổng hợp gọn (100 câu × 4 cấu hình):** [`data/eval/eval_consolidated.json`](../data/eval/eval_consolidated.json)
+- **Script tổng hợp lại từ zip kết quả:** [`scripts/consolidate_eval_results.py`](../scripts/consolidate_eval_results.py)

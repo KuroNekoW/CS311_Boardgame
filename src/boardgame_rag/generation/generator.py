@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -21,6 +22,27 @@ ANSWER_SCHEMA: dict[str, Any] = json.loads(
 ANSWER_SYSTEM_PROMPT = (_GENERATION_DIR / "prompts" / "answer_system.txt").read_text(
     encoding="utf-8"
 ).strip()
+ANSWER_SYSTEM_PROMPT_EN = (_GENERATION_DIR / "prompts" / "answer_system_en.txt").read_text(
+    encoding="utf-8"
+).strip()
+
+_THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.S | re.I)
+_FENCED_JSON_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.S | re.I)
+
+
+def get_answer_system_prompt(language: str = "vi") -> str:
+    """Return the system prompt whose few-shot exemplars match the target answer language."""
+    if (language or "").strip().lower().startswith("en"):
+        return ANSWER_SYSTEM_PROMPT_EN
+    return ANSWER_SYSTEM_PROMPT
+
+
+def _strip_reasoning_and_fence(raw_text: str) -> str:
+    cleaned = _THINK_BLOCK_RE.sub("", raw_text or "").strip()
+    m_fence = _FENCED_JSON_RE.search(cleaned)
+    if m_fence:
+        return m_fence.group(1).strip()
+    return cleaned
 
 
 class TextGenerationAdapter(Protocol):
@@ -72,7 +94,7 @@ def generate_answer(
     conversation_history: list[dict[str, Any]] | None = None,
 ) -> GeneratedAnswer:
     raw = adapter.generate(
-        system_prompt=ANSWER_SYSTEM_PROMPT,
+        system_prompt=get_answer_system_prompt(language),
         user_prompt=build_answer_prompt(
             question,
             context,
@@ -84,8 +106,9 @@ def generate_answer(
         temperature=ANSWER_GENERATION_TEMPERATURE,
         response_schema=ANSWER_SCHEMA,
     )
+    cleaned_raw = _strip_reasoning_and_fence(raw)
     try:
-        data = json.loads(raw)
+        data = json.loads(cleaned_raw)
     except json.JSONDecodeError as exc:
         raise ValueError("Answer generator returned invalid JSON") from exc
     if not isinstance(data, dict) or set(data) != set(ANSWER_SCHEMA["required"]):
@@ -108,18 +131,25 @@ def generate_answer(
         if source.get("source_id")
     }
     normalized_citations: list[str] = []
+    dropped_citations: list[str] = []
     for raw_citation in data["citations"]:
         cleaned = raw_citation.strip().strip("[]").strip().upper()
         if not cleaned:
             continue
         if cleaned not in allowed_citations:
-            raise ValueError(
-                f"Answer generator cited a source label absent from the context: "
-                f"{raw_citation!r} (allowed: {sorted(allowed_citations)})"
-            )
+            if cleaned not in dropped_citations:
+                dropped_citations.append(cleaned)
+            continue
         if cleaned not in normalized_citations:
             normalized_citations.append(cleaned)
     data["citations"] = normalized_citations
+    if dropped_citations:
+        note = (
+            f"Removed invalid citation label(s) absent from context: {', '.join(dropped_citations)}."
+            if language.lower().startswith("en")
+            else f"Đã loại bỏ mã trích dẫn không có trong ngữ cảnh: {', '.join(dropped_citations)}."
+        )
+        data["caveats"] = [*data["caveats"], note]
     if not data["answer"].strip():
         if data["status"] == "needs_clarification" and data["clarification_question"]:
             data["answer"] = data["clarification_question"].strip()

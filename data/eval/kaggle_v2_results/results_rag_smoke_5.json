@@ -1,0 +1,253 @@
+{
+  "system_name": "rag_smoke_5",
+  "generated_at_utc": "2026-12-27T12:59:47.917351+00:00",
+  "dataset_path": "/tmp/cs311_eval/CS311_Boardgame/data/eval/eval_dataset.jsonl",
+  "overall": {
+    "total_items": 5,
+    "answer_correctness": 0.3,
+    "answer_correctness_n": 5,
+    "verdict_accuracy": null,
+    "verdict_accuracy_n": 0,
+    "faithfulness": 0.7,
+    "faithfulness_n": 5,
+    "game_context_match_rate": 1.0,
+    "game_context_match_n": 5
+  },
+  "by_question_type": {
+    "rule_explanation": {
+      "total_items": 3,
+      "answer_correctness": 0.1667,
+      "answer_correctness_n": 3,
+      "verdict_accuracy": null,
+      "verdict_accuracy_n": 0,
+      "faithfulness": 0.6667,
+      "faithfulness_n": 3,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 3
+    },
+    "yes_no_verdict": {
+      "total_items": 2,
+      "answer_correctness": 0.5,
+      "answer_correctness_n": 2,
+      "verdict_accuracy": null,
+      "verdict_accuracy_n": 0,
+      "faithfulness": 0.75,
+      "faithfulness_n": 2,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 2
+    }
+  },
+  "by_game": {
+    "7wonders": {
+      "total_items": 1,
+      "answer_correctness": 0.0,
+      "answer_correctness_n": 1,
+      "verdict_accuracy": null,
+      "verdict_accuracy_n": 0,
+      "faithfulness": 0.5,
+      "faithfulness_n": 1,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 1
+    },
+    "carcassonne": {
+      "total_items": 1,
+      "answer_correctness": 0.0,
+      "answer_correctness_n": 1,
+      "verdict_accuracy": null,
+      "verdict_accuracy_n": 0,
+      "faithfulness": 1.0,
+      "faithfulness_n": 1,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 1
+    },
+    "catan": {
+      "total_items": 1,
+      "answer_correctness": 1.0,
+      "answer_correctness_n": 1,
+      "verdict_accuracy": null,
+      "verdict_accuracy_n": 0,
+      "faithfulness": 1.0,
+      "faithfulness_n": 1,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 1
+    },
+    "dominion": {
+      "total_items": 1,
+      "answer_correctness": 0.0,
+      "answer_correctness_n": 1,
+      "verdict_accuracy": null,
+      "verdict_accuracy_n": 0,
+      "faithfulness": 1.0,
+      "faithfulness_n": 1,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 1
+    },
+    "pandemic": {
+      "total_items": 1,
+      "answer_correctness": 0.5,
+      "answer_correctness_n": 1,
+      "verdict_accuracy": null,
+      "verdict_accuracy_n": 0,
+      "faithfulness": 0.0,
+      "faithfulness_n": 1,
+      "game_context_match_rate": 1.0,
+      "game_context_match_n": 1
+    }
+  },
+  "lowest_scoring_cases": [
+    {
+      "id": "se_002",
+      "game_id": "carcassonne",
+      "question_title": "There seem to be several different scoring systems for fields/cities in Carcassonne -- which is correct?",
+      "answer_correctness": 0.0,
+      "verdict_accuracy": null,
+      "correctness_reason": "The Chatbot Answer abstains from providing a concrete ruling, whereas the Verified Reference Answer gives specific details about the scoring changes across editions."
+    },
+    {
+      "id": "se_003",
+      "game_id": "7wonders",
+      "question_title": "Can a resource card be used more than once in a turn when allowed to build more than one structure?",
+      "answer_correctness": 0.0,
+      "verdict_accuracy": null,
+      "correctness_reason": "The Chatbot Answer abstains from providing a concrete ruling, whereas the Verified Reference Answer gives a specific interpretation based on the game's creators' consensus."
+    },
+    {
+      "id": "se_004",
+      "game_id": "dominion",
+      "question_title": "Setup for more than 4 players in Dominion?",
+      "answer_correctness": 0.0,
+      "verdict_accuracy": null,
+      "correctness_reason": "The Chatbot Answer abstains from providing a concrete ruling, whereas the Verified Reference Answer specifies the setup for 5-6 players using the Dominion: Intrigue expansion."
+    },
+    {
+      "id": "se_005",
+      "game_id": "pandemic",
+      "question_title": "Why is the Pandemic starting position always Atlanta?",
+      "answer_correctness": 0.5,
+      "verdict_accuracy": null,
+      "correctness_reason": "The Chatbot Answer correctly identifies that the starting position is Atlanta due to game rules, but it misses the specific reason related to the CDC, which is mentioned in the Verified Reference Answer."
+    },
+    {
+      "id": "se_001",
+      "game_id": "catan",
+      "question_title": "Do my own villages/cities interrupt my \"longest road\" in Catan?",
+      "answer_correctness": 1.0,
+      "verdict_accuracy": null,
+      "correctness_reason": "The Chatbot Answer accurately matches the core ruling of the Verified Reference Answer, confirming that own cities do not affect the 'Longest Road' length."
+    }
+  ],
+  "items": [
+    {
+      "id": "se_001",
+      "game_id": "catan",
+      "game_name": "Catan",
+      "question_type": "yes_no_verdict",
+      "question_title": "Do my own villages/cities interrupt my \"longest road\" in Catan?",
+      "expected_verdict": null,
+      "predicted_verdict": "NO",
+      "ground_truth_answer": "You are correct.\n\nYour own cities do not affect your status towards the \"Longest Road\" You can view the official rules here, from pg. 9 (emphasis is mine).\n\nYou can break an opponent’s road by building a settlement\non an open intersection along his road!\n\nOn page 8, in the example, Emily has the longest road card with 7 segments. She has two houses within those 7 segments.\n\nThis was also answered directly in the online FAQ as pointed out by @shemmon.",
+      "predicted_answer": "No, your own villages or cities do not interrupt your \"longest road\" in Catan. The rules state that settlements and cities may only be placed at the corners of the terrain hexes, while roads are placed on the edges. When determining the longest road, you may only count the single longest branch, but your own settlements or cities on the road do not reduce the road length [S2].",
+      "retrieved_doc_ids": [
+        "catan__faq",
+        "catan__glossary",
+        "catan__game-rules",
+        "catan__largest-and-longest"
+      ],
+      "answer_correctness": 1.0,
+      "correctness_reason": "The Chatbot Answer accurately matches the core ruling of the Verified Reference Answer, confirming that own cities do not affect the 'Longest Road' length.",
+      "verdict_accuracy": null,
+      "faithfulness": 1.0,
+      "faithfulness_reason": "The retrieved contexts confirm that settlements and cities are placed at the corners of hexes, not on roads, and do not interrupt the road length for the 'longest road' calculation.",
+      "game_context_match": 1.0,
+      "error": null
+    },
+    {
+      "id": "se_002",
+      "game_id": "carcassonne",
+      "game_name": "Carcassonne",
+      "question_type": "rule_explanation",
+      "question_title": "There seem to be several different scoring systems for fields/cities in Carcassonne -- which is correct?",
+      "expected_verdict": null,
+      "predicted_verdict": "NOT_FOUND",
+      "ground_truth_answer": "The third edition scoring is now what is shipped by both Rio Grande Games(US distributor) and Hans im Glück(Original, German publishers)\n\nRio Grande Games made the changes for the english version of the game (1st and 2nd edition scoring).\n\nHere are a summary of the scoring rule changes by edition\n\n- 1st Edition\n\n- Small City scoring (Completed 2 tile cities only score 2)\n\n- Farmer scoring:\n\n- Select a city\n\n- Count the farmers in fields touching that city\n\n- The player with the majority of farmers on all farms touching that city scores 4\n\n- Repeat for each city.\n\n- 2nd Edition\n\n- Small City scoring (Completed 2 tile cities only score 2)\n\n- Farmer scoring:\n\n- Pick a farm\n\n- Count the farmers on that farm\n\n- The player with the most farmers scores 3 for each city touching that farm\n\n- Repeat for each city. However, each city can only be scored once\n\n- 3rd Edition\n\n- All city scoring is 2 points per tile, no small city exception\n\n- Farmer Scoring:\n\n- Pick a farm\n\n- Count the farmers on that farm\n\n- The player with the most farmers scores 3 for each city touching that farm\n\n- Repeat for each farm. Each city can be scored multiple times.\n\nRio Grande Games only recently (2009) starting shipping the 3rd edition rules, while Hans im Glück issued them in 2004. The reason given is that RGG prefers not to issue rule changes when reprinting a game. This meant that they had to rewrite the rules of most expansions issued to ensure they were compatible.\n\nI do not believe that Jay Tummelson (Head of Rio Grande Games) has stated why the switch was made in 2009. I think there are two possible explanations.\n\n- The Abbey and Mayor expansion introduced the barn piece. The barn piece is scored essentially like a farm (it scores and eliminates all farmers in the farm). This is easily understood for those familiar with the 3rd edition rules, but confusing for those using 1st.\n\n- All electronic editions of the game use 3rd edition scoring. This could have forced RGG's hand. When everyone in the US was playing just the RGG version it was easy to maintain a consistent rule set. Now, a lot of us play on our Xbox or Ipad as well as using the board game. This makes the differences more noticeable.",
+      "predicted_answer": "The retrieved sources do not specify whether there are different scoring systems for fields/cities in Carcassonne or if this is a difference between the US and international versions [S1].",
+      "retrieved_doc_ids": [
+        "carcassonne__index",
+        "carcassonne__game-rules"
+      ],
+      "answer_correctness": 0.0,
+      "correctness_reason": "The Chatbot Answer abstains from providing a concrete ruling, whereas the Verified Reference Answer gives specific details about the scoring changes across editions.",
+      "verdict_accuracy": null,
+      "faithfulness": 1.0,
+      "faithfulness_reason": "The chatbot answer correctly states that the retrieved contexts do not specify differences in scoring systems for fields/cities or between US and international versions.",
+      "game_context_match": 1.0,
+      "error": null
+    },
+    {
+      "id": "se_003",
+      "game_id": "7wonders",
+      "game_name": "7 Wonders",
+      "question_type": "yes_no_verdict",
+      "question_title": "Can a resource card be used more than once in a turn when allowed to build more than one structure?",
+      "expected_verdict": null,
+      "predicted_verdict": null,
+      "ground_truth_answer": "The consensus opinion, based on asking the games' creators how situations such as these were intended to be resolved (see this BGG thread), is that you should treat Babylon's \"play last card of each age\" power as, in effect, a 7th and separate turn. If you do, then naturally you would be able to use your resources once per build, not have to divide them between the last two cards.\n\nI think this is definitely the way to go, just for pragmatic reasons: Babylon's power seems pretty poor if you have to pay for your last two cards in an Age with one set of resources. It's hard enough to buy one card with the resources available in the final stages of the game - buying two at once would be an almost impossible feat!",
+      "predicted_answer": "The retrieved sources do not specify whether a resource card can be used more than once in a turn when building multiple structures, particularly when the resource card can produce multiple types of resources [S1].",
+      "retrieved_doc_ids": [
+        "7wonders__game-rules"
+      ],
+      "answer_correctness": 0.0,
+      "correctness_reason": "The Chatbot Answer abstains from providing a concrete ruling, whereas the Verified Reference Answer gives a specific interpretation based on the game's creators' consensus.",
+      "verdict_accuracy": null,
+      "faithfulness": 0.5,
+      "faithfulness_reason": "The claim about the limitation on using resource cards more than once per turn is not directly supported by the retrieved contexts, which do not address this specific scenario. However, the context does mention that multi-resource producing cards cannot be used for both resources in a single turn, which partially supports the claim.",
+      "game_context_match": 1.0,
+      "error": null
+    },
+    {
+      "id": "se_004",
+      "game_id": "dominion",
+      "game_name": "Dominion",
+      "question_type": "rule_explanation",
+      "question_title": "Setup for more than 4 players in Dominion?",
+      "expected_verdict": null,
+      "predicted_verdict": null,
+      "ground_truth_answer": "The official rules for 5-6 players in Dominion is outlined in the Dominion: Intrigue rulebook, as it requires the extra treasure and Province cards included with that expansion.\n\nTo set up for 5 or 6 players, combine the Treasure cards from Dominion and Dominion: Intrigue. Use 15 Provinces in the Supply for a 5-player game and 18 Provinces in the Supply for a 6-player game. All other Victory card piles (Estates, Duchies, and Victory Kingdom cards) remain at 12 cards per pile. Use 40 Curse cards for a 5-player game and 50 Curse cards for a 6-player game.\n\nIn a 5 or 6 player game, the game ends at the end of any player’s turn when one of two conditions is met: the Supply pile of Province cards is empty OR any 4 Supply piles are empty.\n\nI would recommend using these rules with proxy cards for the extra treasures, Provinces and Curses if you don't have the Intrigue expansion.",
+      "predicted_answer": "The retrieved sources do not specify whether a different setup is required for 5-6 players in Dominion with the base set and Alchemy/Prosperity expansions [S1][S2][S3].",
+      "retrieved_doc_ids": [
+        "dominion__duel",
+        "dominion__prosperity",
+        "dominion__index"
+      ],
+      "answer_correctness": 0.0,
+      "correctness_reason": "The Chatbot Answer abstains from providing a concrete ruling, whereas the Verified Reference Answer specifies the setup for 5-6 players using the Dominion: Intrigue expansion.",
+      "verdict_accuracy": null,
+      "faithfulness": 1.0,
+      "faithfulness_reason": "The Chatbot Answer correctly states that the retrieved sources do not specify a different setup for 5-6 players, aligning with the provided contexts.",
+      "game_context_match": 1.0,
+      "error": null
+    },
+    {
+      "id": "se_005",
+      "game_id": "pandemic",
+      "game_name": "Pandemic",
+      "question_type": "rule_explanation",
+      "question_title": "Why is the Pandemic starting position always Atlanta?",
+      "expected_verdict": null,
+      "predicted_verdict": null,
+      "ground_truth_answer": "Because Atlanta is the home of the CDC. And since we all live in America they are responsible for diseases everywhere...\n\nEDIT: I just checked the English and German rules and now understand your confusion. The German rules explicitly say that this is why players start in Atlanta. For some reason the English rules skip that part.\n\nDanach nimmt sich jeder Spieler die farblich passende Spielfigur und stellt sie in Atlanta auf, wo sich das Zentrum für Seuchenkontrolle und -prävention (Centers for Disease Control and Prevention) befindet.\n\nWhich roughly translates to:\n\nThen every player takes the matching pawn and places it on Atlanta - where the CDC is based.",
+      "predicted_answer": "The Pandemic starting position is always Atlanta because the game rules specify that each player places their pawn in Atlanta during setup [S1].",
+      "retrieved_doc_ids": [
+        "pandemic__index",
+        "pandemic__game-rules"
+      ],
+      "answer_correctness": 0.5,
+      "correctness_reason": "The Chatbot Answer correctly identifies that the starting position is Atlanta due to game rules, but it misses the specific reason related to the CDC, which is mentioned in the Verified Reference Answer.",
+      "verdict_accuracy": null,
+      "faithfulness": 0.0,
+      "faithfulness_reason": "The retrieved contexts do not provide a reason for why the starting position is Atlanta; they only describe the setup process.",
+      "game_context_match": 1.0,
+      "error": null
+    }
+  ]
+}

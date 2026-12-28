@@ -151,6 +151,7 @@ def adaptive_retrieve(
         "initial_top_score": initial_top_score,
         "final_top_score": initial_top_score,
         "threshold": rerank_threshold,
+        "relaxed_filters": False,
     }
     if not enabled:
         return initial_hits, meta
@@ -174,7 +175,7 @@ def adaptive_retrieve(
     meta["triggered"] = True
     meta["rounds"] = 2
 
-    if is_multistep:
+    if is_multistep and not is_empty:
         meta["reason"] = "multi_step_dispute"
         meta["subqueries"] = subqueries
         for sq in subqueries:
@@ -193,9 +194,13 @@ def adaptive_retrieve(
         meta["reason"] = "no_hits" if is_empty else "low_rerank_score"
         relaxed_kw = _relax_keyword_query(query, keyword_query)
         meta["subqueries"] = [relaxed_kw]
-        # Relax edition/expansion filter only when zero hits were returned.
+        # Relax edition/expansion/base-game filters only when zero hits were returned
+        # so base-game queries do not pull in unrelated expansion rules during low rerank.
         fallback_edition = None if is_empty else edition_id
         fallback_expansion = None if is_empty else expansion_id
+        fallback_base_only = False if is_empty else base_game_only
+        if is_empty:
+            meta["relaxed_filters"] = True
         fallback_hits = retriever.retrieve(
             relaxed_kw,
             limit=max(limit * 2, limit),
@@ -204,10 +209,23 @@ def adaptive_retrieve(
             expansion_id=fallback_expansion,
             keyword_query=relaxed_kw,
             rerank=rerank,
-            base_game_only=False if is_empty else base_game_only,
+            base_game_only=fallback_base_only,
         )
         extra_lists.append(fallback_hits)
 
     merged_hits = _merge_hits(initial_hits, *extra_lists, limit=limit)
+    if not merged_hits and (edition_id or expansion_id or base_game_only):
+        meta["reason"] = "final_safety_fallback"
+        meta["relaxed_filters"] = True
+        merged_hits = retriever.retrieve(
+            query,
+            limit=limit,
+            game_id=game_id,
+            edition_id=None,
+            expansion_id=None,
+            keyword_query="",
+            rerank=rerank,
+            base_game_only=False,
+        )
     meta["final_top_score"] = _best_score(merged_hits)
     return merged_hits, meta

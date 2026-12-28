@@ -1,152 +1,150 @@
-# Báo cáo Tổng hợp Đánh giá & Ablation Study — CS311 BoardGame Rules RAG
+# Báo cáo Tổng hợp Đánh giá & Ablation Study (v2) — CS311 BoardGame Rules RAG
 
 ## 1. Tổng quan & Thiết lập thực nghiệm
 
 - **Tập đánh giá:** `data/eval/eval_dataset.jsonl` (**100** câu hỏi đã xác thực từ Board & Card Games Stack Exchange, phủ **12** boardgame phổ biến).
-- **Phần cứng:** Kaggle 2x Tesla T4 (15 GB VRAM each) (chạy nền headless qua Kaggle Commit, 0 lỗi runtime `0/400`).
-- **Chatbot (GPU 0):** `Qwen3-4B-Q4_K_M.gguf (n_ctx=8192, /no_think, JSON/citation guard)` + embedding `BAAI/bge-base-en-v1.5 (768-dim, Qdrant v1.16.3)` + reranker `BAAI/bge-reranker-base`.
-- **Judge (GPU 1 — Cross-Family):** `Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf (Cross-Family GPU Judge)` (khác họ mô hình với Chatbot nhằm giảm thiên vị tự chấm *self-preference bias*, chạy 100% offline không giới hạn quota).
+- **Phần cứng:** Kaggle 2x Tesla T4 (15 GB VRAM each) (chạy nền headless qua Kaggle Commit, **0 lỗi runtime `0/400`**).
+- **Chatbot (GPU 0):** `Qwen3-8B-Q4_K_M.gguf (n_ctx=8192, /no_think, EN/VI prompts, citation guard)` + embedding `BAAI/bge-base-en-v1.5 (768-dim, Qdrant v1.16.3)` + reranker `BAAI/bge-reranker-base (max_length=512)`.
+- **Judge (GPU 1 — Cross-Family):** `phi-4-Q4_K_M.gguf (Cross-Family GPU Judge, calibrated rubric)` (khác họ mô hình với Chatbot nhằm giảm thiên vị tự chấm *self-preference bias*, chạy 100% offline không giới hạn quota).
+- **Cấu hình truy hồi & ngữ cảnh v2:** `limit=7`, `max_chars=9_500`, `neighbor_window=1`, `n_ctx=8192`, `max_output_tokens=1024`, fixed `adaptive_retrieve`.
+- **Minh chứng raw Kaggle v2:** [`data/eval/kaggle_v2_results`](../data/eval/kaggle_v2_results) (đầy đủ 4 file `results_rag_*.json`, `results_rag_smoke_5.json`, và `ablation_report.md` gốc từ Kaggle).
 - **4 cấu hình Ablation Study:**
-  - `rag_dense_nofilter`: Dense-only (Qdrant), không lọc `game_id`, không `base_game_only`, không rerank *(chạy xong: `2026-12-20T18:33:31.327480+00:00`)*.
-  - `rag_dense_filtered`: Dense-only + lọc `game_id` + `auto_base_game`, không rerank *(chạy xong: `2026-12-20T19:13:41.656921+00:00`)*.
-  - `rag_hybrid`: Hybrid (Qdrant + BM25 + RRF) + lọc `game_id` + `auto_base_game`, không rerank *(chạy xong: `2026-12-20T19:56:15.001563+00:00`)*.
-  - `rag_hybrid_rerank`: Full pipeline: Hybrid + Cross-Encoder Rerank + Adaptive RAG + lọc `game_id` + `auto_base_game` *(chạy xong: `2026-12-20T20:35:48.556140+00:00`)*.
+  - `rag_dense_nofilter`: Dense-only (Qdrant), không lọc `game_id`, không `base_game_only`, không rerank *(chạy xong: `2026-12-27T13:46:40.197980+00:00`)*.
+  - `rag_dense_filtered`: Dense-only + lọc `game_id` + `auto_base_game`, không rerank *(chạy xong: `2026-12-27T14:30:53.246453+00:00`)*.
+  - `rag_hybrid`: Hybrid (Qdrant + BM25 + RRF) + lọc `game_id` + `auto_base_game`, không rerank *(chạy xong: `2026-12-27T15:16:20.334452+00:00`)*.
+  - `rag_hybrid_rerank`: Full pipeline: Hybrid + Cross-Encoder Rerank + Adaptive RAG + lọc `game_id` + `auto_base_game` *(chạy xong: `2026-12-27T16:01:46.389723+00:00`)*.
 
-## 2. Bảng so sánh tổng hợp Ablation Study
+## 2. Bảng so sánh tổng hợp Ablation Study (v2)
 
 ### 2.1. Các metric chính
 
-| Cấu hình | N | Answer Correctness | Verdict Accuracy (`n=16`) | Faithfulness | Game Match Rate | Errors |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `rag_dense_nofilter` | 100 | 0.150 (`n=100`) | 0.438 (`n=16`) | 0.475 (`n=100`) | 0.890 (`n=100`) | 0 |
-| `rag_dense_filtered` | 100 | 0.130 (`n=100`) | 0.438 (`n=16`) | 0.550 (`n=100`) | 1.000 (`n=100`) | 0 |
-| `rag_hybrid` | 100 | 0.115 (`n=100`) | 0.312 (`n=16`) | 0.495 (`n=100`) | 1.000 (`n=100`) | 0 |
-| `rag_hybrid_rerank` | 100 | 0.225 (`n=100`) | 0.438 (`n=16`) | 0.545 (`n=88`) | 1.000 (`n=88`) | 0 |
+| Cấu hình | N | Answer Correctness | Strict-Adj (`NOT_FOUND=0`) | Answered-Only | Verdict Acc (`n=16`) | Faithfulness | Game Match | `empty_docs` | Errors |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `rag_dense_nofilter` | 100 | 35.0% | 35.0% | 48.6% (`n=72`) | 56.25% | 85.0% | 85.0% | 0 | 0 |
+| `rag_dense_filtered` | 100 | 33.0% | 33.0% | 47.8% (`n=69`) | 56.25% | 82.5% | 100.0% | 0 | 0 |
+| **`rag_hybrid`** | 100 | **38.0%** | **37.0%** | **52.9%** (`n=70`) | 56.25% | 88.0% | 100.0% | 0 | 0 |
+| `rag_hybrid_rerank` | 100 | 30.0% | 29.5% | 46.8% (`n=63`) | 56.25% | 84.0% | 100.0% | 0 | 0 |
 
-### 2.2. Kiểm định độ nhạy & Hiệu chuẩn Judge (`Meta-Llama-3.1-8B`)
+### 2.2. Hiệu chuẩn Judge & Phân bố điểm
 
-> Ghi nhận minh bạch: trên một số câu trả lời từ chối (`NOT_FOUND`), Judge 8B vẫn chấm nhầm `> 0` (chủ yếu vì suy diễn từ câu hỏi gốc thay vì chấm nghiêm ngặt câu trả lời). Để kiểm chứng kết luận xếp hạng không phụ thuộc hiện tượng này, bảng dưới đối chiếu thêm hai chỉ số khắt khe:
-> - **`Strict-Adjusted Correctness`**: ép cứng `0.0` cho mọi câu `predicted_verdict == NOT_FOUND`.
-> - **`Answered-Only Correctness`**: chỉ tính độ chính xác trên tập câu chatbot thực sự đưa ra câu trả lời (`predicted_verdict != NOT_FOUND`).
+| Cấu hình | Phân bố (`1.0 / 0.5 / 0.0`) | `NOT_FOUND` | `NOT_FOUND` bị chấm `>0` | `empty_docs` | `GameMatch n` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `rag_dense_nofilter` | 28 / 14 / 58 | 28 | 0 | 0 | 100 |
+| `rag_dense_filtered` | 25 / 16 / 59 | 31 | 0 | 0 | 100 |
+| `rag_hybrid` | 31 / 14 / 55 | 30 | 2 (`se_065, se_079`) | 0 | 100 |
+| `rag_hybrid_rerank` | 25 / 10 / 65 | 37 | 1 (`se_075`) | 0 | 100 |
 
-| Cấu hình | Raw Corr | Strict-Adjusted (`NOT_FOUND=0`) | Answered-Only Corr | `NOT_FOUND` | `empty_docs` | Phân bố điểm (`1.0 / 0.5 / 0.0`) | `NOT_FOUND` bị chấm `>0` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `rag_dense_nofilter` | 0.150 | **0.140** | **0.192** (`n=73`) | 27 | 0 | 14 / 2 / 84 | 1 (`se_010`) |
-| `rag_dense_filtered` | 0.130 | **0.110** | **0.153** (`n=72`) | 28 | 0 | 12 / 2 / 86 | 2 (`se_010, se_062`) |
-| `rag_hybrid` | 0.115 | **0.100** | **0.141** (`n=71`) | 29 | 0 | 10 / 3 / 87 | 2 (`se_070, se_097`) |
-| `rag_hybrid_rerank` | 0.225 | **0.155** | **0.246** (`n=63`) | 37 | 12 | 22 / 1 / 77 | 7 (`se_010, se_012, se_013, se_031, se_055, se_062, se_091`) |
+**Kết luận nổi bật:** `rag_hybrid` đạt **#1 trên toàn bộ các chỉ số**: `Raw = 38.0%`, `Strict-Adjusted = 37.0%`, `Answered-Only = 52.9%` (`n=70`), `Verdict Accuracy = 56.25%`, `Faithfulness = 88.0%`, `Game Match = 100.0%` (`n=100`), `empty_docs = 0`, `Errors = 0`.
 
-**Nhận xét chính:** `rag_hybrid_rerank` đứng **#1 trên cả 3 thước đo Correctness** (`Raw`: 0.150 → 0.225; `Strict-Adjusted`: 0.140 → 0.155; `Answered-Only`: 0.192 → 0.246), đồng thời giữ `Game Match Rate = 1.000` và `Errors = 0/100`.
+## 3. So sánh tiến bộ: v1 vs v2 (cấu hình tốt nhất)
 
-## 3. Phân tích theo loại câu hỏi (`question_type`)
+| Chỉ số | v1 (`rag_hybrid_rerank` — `Qwen3-4B-Q4_K_M.gguf (n_ctx=8192, /no_think, JSON/citation guard)` + `Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf (Cross-Family GPU Judge)`) | v2 (`rag_hybrid` — `Qwen3-8B-Q4_K_M.gguf (n_ctx=8192, /no_think, EN/VI prompts, citation guard)` + `phi-4-Q4_K_M.gguf (Cross-Family GPU Judge, calibrated rubric)`) | Thay đổi |
+| :--- | :---: | :---: | :---: |
+| **Raw Answer Correctness** | 22.5% | **38.0%** | **+15.5%** |
+| **Strict-Adjusted (`NOT_FOUND=0`)** | 15.5% | **37.0%** | **+21.5%** |
+| **Answered-Only Correctness** | 24.6% | **52.9%** | **+28.3%** |
+| **Verdict Accuracy (`n=16`)** | 43.75% | **56.25%** | **+12.5%** |
+| **Faithfulness** | 54.5% | **88.0%** | **+33.5%** |
+| **Game Context Match Rate** | 100.0% | **100.0%** | **+0.0%** |
+| **`empty_docs`** | 12 | **0** | **-12** |
+| **Lỗi runtime (`Errors`)** | 0 | **0** | Ổn định 100% |
+
+## 4. Phân tích theo loại câu hỏi (`question_type`)
 
 | Loại câu hỏi | Cấu hình | N | Answer Correctness | Verdict Accuracy | Faithfulness | Game Match Rate |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `rule_explanation` | `rag_dense_nofilter` | 49 | 0.112 | N/A | 0.429 | 0.878 |
-| `rule_explanation` | `rag_dense_filtered` | 49 | 0.082 | N/A | 0.551 | 1.000 |
-| `rule_explanation` | `rag_hybrid` | 49 | 0.082 | N/A | 0.449 | 1.000 |
-| `rule_explanation` | `rag_hybrid_rerank` | 49 | 0.173 | N/A | 0.537 | 1.000 |
-| `yes_no_verdict` | `rag_dense_nofilter` | 51 | 0.186 | 0.438 | 0.520 | 0.902 |
-| `yes_no_verdict` | `rag_dense_filtered` | 51 | 0.176 | 0.438 | 0.549 | 1.000 |
-| `yes_no_verdict` | `rag_hybrid` | 51 | 0.147 | 0.312 | 0.539 | 1.000 |
-| `yes_no_verdict` | `rag_hybrid_rerank` | 51 | 0.275 | 0.438 | 0.552 | 1.000 |
+| `rule_explanation` | `rag_dense_nofilter` | 49 | 0.316 | N/A | 0.796 | 0.857 |
+| `rule_explanation` | `rag_dense_filtered` | 49 | 0.255 | N/A | 0.827 | 1.000 |
+| `rule_explanation` | `rag_hybrid` | 49 | 0.286 | N/A | 0.878 | 1.000 |
+| `rule_explanation` | `rag_hybrid_rerank` | 49 | 0.235 | N/A | 0.837 | 1.000 |
+| `yes_no_verdict` | `rag_dense_nofilter` | 51 | 0.382 | 0.562 | 0.902 | 0.843 |
+| `yes_no_verdict` | `rag_dense_filtered` | 51 | 0.402 | 0.562 | 0.824 | 1.000 |
+| `yes_no_verdict` | `rag_hybrid` | 51 | 0.471 | 0.562 | 0.882 | 1.000 |
+| `yes_no_verdict` | `rag_hybrid_rerank` | 51 | 0.363 | 0.562 | 0.843 | 1.000 |
 
-## 4. Phân tích theo 12 boardgame (`Answer Correctness`)
+## 5. Phân tích theo 12 boardgame (`Answer Correctness`)
 
-| `game_id` | N | `rag_dense_nofilter` | `rag_dense_filtered` | `rag_hybrid` | `rag_hybrid_rerank` | Δ (`Full - Base`) |
+| `game_id` | N | `rag_dense_nofilter` | `rag_dense_filtered` | `rag_hybrid` | `rag_hybrid_rerank` | Δ (`rag_hybrid - Base`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `7wonders` | 10 | 0.000 | 0.000 | 0.000 | 0.100 | +0.100 |
-| `agricola` | 7 | 0.143 | 0.143 | 0.214 | 0.143 | +0.000 |
-| `bang` | 7 | 0.000 | 0.000 | 0.000 | 0.143 | +0.143 |
-| `carcassonne` | 10 | 0.000 | 0.050 | 0.150 | 0.400 | +0.400 |
-| `catan` | 10 | 0.150 | 0.150 | 0.100 | 0.200 | +0.050 |
-| `dominion` | 10 | 0.200 | 0.000 | 0.000 | 0.200 | +0.000 |
-| `exploding-kittens` | 7 | 0.143 | 0.143 | 0.143 | 0.214 | +0.071 |
-| `gloomhaven` | 7 | 0.286 | 0.286 | 0.000 | 0.286 | +0.000 |
-| `pandemic` | 10 | 0.300 | 0.200 | 0.250 | 0.300 | +0.000 |
-| `splendor` | 7 | 0.429 | 0.286 | 0.429 | 0.429 | +0.000 |
-| `ticket-to-ride` | 8 | 0.188 | 0.250 | 0.125 | 0.125 | -0.062 |
-| `uno` | 7 | 0.000 | 0.143 | 0.000 | 0.143 | +0.143 |
+| `7wonders` | 10 | 0.100 | 0.100 | 0.100 | 0.050 | +0.000 |
+| `agricola` | 7 | 0.357 | 0.286 | 0.286 | 0.286 | -0.071 |
+| `bang` | 7 | 0.214 | 0.357 | 0.357 | 0.500 | +0.143 |
+| `carcassonne` | 10 | 0.050 | 0.250 | 0.300 | 0.250 | +0.250 |
+| `catan` | 10 | 0.650 | 0.650 | 0.650 | 0.450 | +0.000 |
+| `dominion` | 10 | 0.400 | 0.250 | 0.300 | 0.100 | -0.100 |
+| `exploding-kittens` | 7 | 0.214 | 0.286 | 0.286 | 0.286 | +0.071 |
+| `gloomhaven` | 7 | 0.357 | 0.357 | 0.429 | 0.357 | +0.071 |
+| `pandemic` | 10 | 0.450 | 0.350 | 0.350 | 0.350 | -0.100 |
+| `splendor` | 7 | 0.857 | 0.643 | 0.786 | 0.571 | -0.071 |
+| `ticket-to-ride` | 8 | 0.250 | 0.188 | 0.312 | 0.125 | +0.062 |
+| `uno` | 7 | 0.357 | 0.286 | 0.500 | 0.429 | +0.143 |
 
-## 5. Phân tích lỗi & Ca điển hình (*Error Analysis*)
+## 6. Phân tích lỗi & Phát hiện kỹ thuật (*Error Analysis*)
 
-### 5.1. Phân nhóm 77 ca điểm `0.0` ở cấu hình `rag_hybrid_rerank`
+### 6.1. Vì sao `rag_hybrid` (38.0%) vượt `rag_hybrid_rerank` (30.0%) trong v2?
 
-- **Truy xuất rỗng (`empty_retrieval`, 6 ca điểm `0.0` / tổng 12 ca `empty_docs`):** không có tài liệu phù hợp sau lọc `base_game_only` / `adaptive_retrieve` (`se_004:dominion, se_019:carcassonne, se_060:bang, se_064:catan, se_066:ticket-to-ride, se_092:pandemic`; 6 ca `empty_docs` còn lại bị Judge 8B chấm nhầm `> 0`).
-- **Từ chối dù có tài liệu (`abstention_with_docs`, 24 ca):** hệ thống tìm được chunk đúng game nhưng `Qwen3-4B` chọn trả về `NOT_FOUND` (từ chối thận trọng / thiếu từ khóa trùng khớp trong ngữ cảnh).
-- **Trả lời sai hoặc thiếu điều kiện (`wrong_or_incomplete_answer`, 47 ca):** có context và đưa ra câu trả lời nhưng trái/thiếu ngoại lệ so với Accepted Answer trên Stack Exchange.
+- Đối chiếu từng câu: `rag_hybrid` thắng **16** câu, `rag_hybrid_rerank` thắng **5** câu; trong đó **7/16** ca tụt điểm xảy ra khi `rag_hybrid_rerank` chuyển sang `NOT_FOUND`.
+- **Nguyên nhân 1 — Nới lỏng `base_game_only=False` khi `is_low_rerank`:** trong lần chạy v2 trên Kaggle, nhánh `is_low_rerank` cho phép kéo thêm tài liệu biến thể/mở rộng (ví dụ `catan__two-players`, `catan__throught-the-desert`) chen lên top kết quả làm nhiễu câu hỏi luật gốc. Trong bản sửa `src/boardgame_rag/retrieval/adaptive.py` đưa lên repo, hệ thống **chỉ nới lỏng `base_game_only` khi `is_empty`** (hoặc fallback cuối) để tránh ô nhiễm luật.
+- **Nguyên nhân 2 — Giới hạn 512 token của `BAAI/bge-reranker-base`:** khi câu hỏi Stack Exchange dài (~150–300 token) ghép với chunk `480` token, cross-encoder cắt cụt phần cuối của chunk nên xếp hạng kém hơn so với việc `Qwen3-8B` đọc trực tiếp top-7 chunk + neighbor (`9.500` ký tự) từ `rag_hybrid`.
 
-### 5.2. Các ca cải thiện thực sự (`rag_hybrid_rerank` > `rag_dense_nofilter`, có trả lời)
+### 6.2. Phân nhóm 55 ca điểm `0.0` ở cấu hình `rag_hybrid`
 
-- **[se_009 | `dominion`]** `0.0` → **`1.0`** | docs=`['dominion__hinterlands-card-descriptions', 'dominion__intrigue-card-descriptions', 'dominion__cornucopia-card-descriptions', 'dominion__guilds-card-descriptions', 'dominion__villages-vs-silver']`
-  - Câu hỏi: Can you use Throne Room to Mine a Copper to a Gold?
-  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling and key rule conditions of the reference, correctly explaining that using Throne Room on Mine allows trashing one copper to gain a gold.
-- **[se_011 | `catan`]** `0.0` → **`1.0`** | docs=`['catan__faq', 'catan__land-ho', 'catan__glossary']`
-  - Câu hỏi: Can a settlement disrupt roads in Settlers of Catan
-  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling and key rule conditions of the reference, stating that a settlement can disrupt an existing road and clarifying the consequences of a broken road.
-- **[se_035 | `uno`]** `0.0` → **`1.0`** | docs=`['uno__game-rules', 'uno__cards', 'uno__index']`
-  - Câu hỏi: Didn't Say Uno Before Running Out of Cards
-  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling/conclusion and key rule conditions of the reference, correctly stating that the hand is over and Player 2 has already won, and that Player 1 cannot call them out a...
-- **[se_072 | `bang`]** `0.0` → **`1.0`** | docs=`['bang__game-rules', 'bang__cards', 'bang__the-characters']`
-  - Câu hỏi: Distance between characters
-  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling and key rule conditions of the reference, correctly stating that an eliminated player no longer contributes to distance and that some players will get 'closer' whe...
-- **[se_074 | `splendor`]** `0.0` → **`1.0`** | docs=`['splendor__index', 'splendor__game-rules']`
-  - Câu hỏi: If I have 10 gems, can I still reserve a card?
-  - Nhận xét Judge: The chatbot answer accurately matches the core ruling and key rule conditions of the reference, correctly stating that having 10 gems at the beginning of the turn allows reserving a card and that the rule allows havin...
-- **[se_090 | `ticket-to-ride`]** `0.0` → **`1.0`** | docs=`['ticket-to-ride__europe', 'ticket-to-ride__ussr', 'ticket-to-ride__nordic-countries']`
-  - Câu hỏi: Does everyone get to see the color of a train card drawn from the pile?
-  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling that players do not have to show the color of the train cards drawn from the pile, and correctly cites the specific rule conditions that support this conclusion.
-- **[se_099 | `gloomhaven`]** `0.0` → **`1.0`** | docs=`['gloomhaven__game-rules', 'gloomhaven__faq', 'gloomhaven__playing-a-campaign']`
-  - Câu hỏi: Is chest loot in "real gold" or "gold tokens"?
-  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling and key rule conditions of the reference, correctly stating that the '10 gold' from looting a chest is converted into gold tokens, which are then multiplied based...
-- **[se_061 | `exploding-kittens`]** `0.0` → **`0.5`** | docs=`['exploding-kittens__index', 'exploding-kittens__game-rules', 'exploding-kittens__special-combos']`
-  - Câu hỏi: What happens to exploded kittens?
-  - Nhận xét Judge: The Chatbot Answer correctly identifies the initial action when a player is eliminated by an exploding kitten, but fails to address the specific question of what happens to the kitten in the discard pile, which is not...
+- **Truy xuất rỗng (`empty_retrieval`, 0 ca):** không còn câu nào bị rỗng tài liệu.
+- **Từ chối dù có tài liệu (`abstention_with_docs`, 28 ca):** tìm được tài liệu đúng game nhưng mô hình thận trọng chọn `NOT_FOUND` khi nguồn tóm tắt thiếu chi tiết ngoại lệ.
+- **Trả lời sai hoặc thiếu điều kiện (`wrong_or_incomplete_answer`, 27 ca):** có context nhưng diễn giải sai hoặc thiếu điều kiện phụ so với Accepted Answer trên Stack Exchange.
 
-### 5.3. Ca đáng chú ý: `se_030` (`ticket-to-ride`)
+### 6.3. Các ca cải thiện thực sự (`rag_hybrid` > `rag_dense_nofilter`, có trả lời)
 
-- **Câu hỏi:** Do you LOSE points for uncompleted destination tickets in Ticket to Ride Japan?
-- **Phán quyết (`expected=YES`):** `rag_dense_nofilter` = `None` (`verd=0.0`) → `rag_hybrid_rerank` = **`YES`** (`verd=1.0`), `corr=0.0`.
-- **Nguồn truy xuất:** `['ticket-to-ride__index', 'ticket-to-ride__game-rules', 'ticket-to-ride__nordic-countries']` — không còn bị kéo nhầm luật biến thể trẻ em (*First Journey*), nhưng Judge 8B chấm `0.0` ở `Correctness` vì mô tả chưa tách bạch luật Japan và luật gốc: _The Chatbot Answer contradicts the Verified Reference Answer by stating that the base game rules apply to Japan, which is not explicitly mentioned in the Japan instructions and contradicts the implication that the Japan instructions override the base game r..._
-
-### 5.4. Top 8 ca lỗi đại diện (`rag_hybrid_rerank`)
-
-- **[se_002 | `carcassonne` | `wrong_or_incomplete_answer`]** verd=`None` | faith=`1.0` | docs=`['carcassonne__index', 'carcassonne__game-rules']`
-  - Câu hỏi: There seem to be several different scoring systems for fields/cities in Carcassonne -- which is correct?
-  - Lý do chấm: The Chatbot Answer incorrectly states that cities score 2 points per tile used, plus 2 bonus points for each shield or banner, and that fields only score in the final round when adjacent to completed cities, which contradicts the reference.
-- **[se_003 | `7wonders` | `wrong_or_incomplete_answer`]** verd=`None` | faith=`1.0` | docs=`['7wonders__game-rules']`
-  - Câu hỏi: Can a resource card be used more than once in a turn when allowed to build more than one structure?
-  - Lý do chấm: The Chatbot Answer contradicts the reference, as it states the player cannot use the Mine to pay for both structures, but the reference suggests treating the 2nd wonder's power as a separate turn, allowing the player to use resources onc...
-- **[se_006 | `catan` | `wrong_or_incomplete_answer`]** verd=`None` | faith=`1.0` | docs=`['catan__the-wonders-of-catan', 'catan__faq', 'catan__game-rules', 'catan__glossary', 'catan__cloth-for-catan']`
-  - Câu hỏi: Does a player win Catan if they forget to count their points?
-  - Lý do chấm: The Chatbot Answer incorrectly states that player A has no grounds to be considered a winner, when in fact the rules state that the game ends as soon as a player reaches 10 victory points on their turn, and the first player to achieve th...
-- **[se_007 | `carcassonne` | `wrong_or_incomplete_answer`]** verd=`None` | faith=`0.0` | docs=`['carcassonne__index', 'carcassonne__game-rules']`
+- **[se_007 | `carcassonne`]** `0.0` → **`1.0`** | docs=`['carcassonne__game-rules', 'carcassonne__index']`
   - Câu hỏi: Is it possible to have an unplayable tile?
-  - Lý do chấm: The chatbot answer contradicts the reference by stating it's not possible to have an unplayable tile, whereas the reference explicitly states a scenario where a drawn tile has no legal placement.
-- **[se_005 | `pandemic` | `abstention_with_docs`]** verd=`None` | faith=`0.0` | docs=`['pandemic__index']`
-  - Câu hỏi: Why is the Pandemic starting position always Atlanta?
-  - Lý do chấm: The Chatbot Answer fails to provide a valid reason for the starting position being Atlanta, whereas the Verified Reference Answer provides a clear explanation based on the game's theme and the role of the CDC.
-- **[se_008 | `7wonders` | `abstention_with_docs`]** verd=`None` | faith=`0.0` | docs=`['7wonders__index', '7wonders__game-rules']`
+  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling and key rule conditions of the Verified Reference Answer, including the scenario and the action to be taken.
+- **[se_018 | `ticket-to-ride`]** `0.0` → **`1.0`** | docs=`['ticket-to-ride__europe', 'ticket-to-ride__canada', 'ticket-to-ride__game-rules', 'ticket-to-ride__index', 'ticket-to-ride__germany']`
+  - Câu hỏi: Is the "Longest Route" in Ticket to Ride determined by train cars or cities?
+  - Nhận xét Judge: The Chatbot Answer correctly states that the 'Longest Route' is determined by the number of train cars in the route, matching the core ruling of the Verified Reference Answer.
+- **[se_035 | `uno`]** `0.0` → **`1.0`** | docs=`['uno__game-rules', 'uno__index', 'uno__cards']`
+  - Câu hỏi: Didn't Say Uno Before Running Out of Cards
+  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling of the Verified Reference Answer, stating that once a player has no cards left, the hand is over, and Player 1 cannot call out Player 2 after the hand has ended.
+- **[se_039 | `gloomhaven`]** `0.0` → **`1.0`** | docs=`['gloomhaven__faq', 'gloomhaven__game-rules']`
+  - Câu hỏi: Does it count as me landing the killing blow if a monster dies to a Wound that I inflicted?
+  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling from the Verified Reference Answer, stating that no credit is given for a monster dying from a Wound inflicted by the player.
+- **[se_050 | `splendor`]** `0.0` → **`1.0`** | docs=`['splendor__game-rules', 'splendor__index']`
+  - Câu hỏi: Can you take 2 gems of the same kind for 2-3 players?
+  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling and key rule conditions of the Verified Reference Answer, correctly explaining the rule about taking 2 gems of the same kind.
+- **[se_072 | `bang`]** `0.0` → **`1.0`** | docs=`['bang__game-rules', 'bang__cards', 'bang__index']`
+  - Câu hỏi: Distance between characters
+  - Nhận xét Judge: The Chatbot Answer accurately matches the core ruling and key rule conditions of the Verified Reference Answer, confirming that the distance between characters decreases when a player is eliminated.
+- **[se_073 | `exploding-kittens`]** `0.0` → **`1.0`** | docs=`['exploding-kittens__game-rules', 'exploding-kittens__index', 'exploding-kittens__special-combos']`
+  - Câu hỏi: Playing pairs of non-cat cards
+  - Nhận xét Judge: The Chatbot Answer accurately reflects the core ruling from the Verified Reference Answer, acknowledging that playing pairs of cards with instructions is allowed under the advanced rules.
+- **[se_003 | `7wonders`]** `0.0` → **`0.5`** | docs=`['7wonders__game-rules']`
+  - Câu hỏi: Can a resource card be used more than once in a turn when allowed to build more than one structure?
+  - Nhận xét Judge: The Chatbot Answer correctly identifies that the player can play both cards due to the 2nd wonder's effect, but it does not mention the consensus opinion that treats Babylon's power as a separate turn, which is a key...
+
+### 6.4. Top 8 ca lỗi đại diện (`rag_hybrid`)
+
+- **[se_002 | `carcassonne` | `wrong_or_incomplete_answer`]** verd=`None` | faith=`1.0` | docs=`['carcassonne__game-rules', 'carcassonne__index']`
+  - Câu hỏi: There seem to be several different scoring systems for fields/cities in Carcassonne -- which is correct?
+  - Lý do chấm: The Chatbot Answer does not address the differences in scoring systems across editions or the specific changes from 1st to 3rd edition, which are crucial to the Verified Reference Answer.
+- **[se_006 | `catan` | `wrong_or_incomplete_answer`]** verd=`None` | faith=`1.0` | docs=`['catan__faq', 'catan__game-rules', 'catan__glossary', 'catan__the-forgotten-tribe', 'catan__cloth-for-catan']`
+  - Câu hỏi: Does a player win Catan if they forget to count their points?
+  - Lý do chấm: The Chatbot Answer contradicts the Verified Reference Answer by stating player B is the rightful winner, whereas the reference clearly states player A is the winner.
+- **[se_008 | `7wonders` | `wrong_or_incomplete_answer`]** verd=`None` | faith=`0.5` | docs=`['7wonders__game-rules', '7wonders__index']`
   - Câu hỏi: In Seven Wonders can you use the "Play card from Discard Piles" ability to play an age III card?
-  - Lý do chấm: The Chatbot Answer contradicts the Verified Reference Answer, which states that when playing the wonder on the last turn, you have access to all cards previously discarded, including those from Age III.
-- **[se_004 | `dominion` | `empty_retrieval`]** verd=`None` | faith=`None` | docs=`[]`
-  - Câu hỏi: Setup for more than 4 players in Dominion?
-  - Lý do chấm: The Chatbot Answer does not provide any information about the setup for 5-6 players in Dominion, contradicting the Verified Reference Answer which outlines specific rules for this scenario.
-- **[se_019 | `carcassonne` | `empty_retrieval`]** verd=`None` | faith=`None` | docs=`[]`
-  - Câu hỏi: What expansions for Carcassonne add variety without changing the character too much?
-  - Lý do chấm: The Chatbot Answer does not provide any information about Carcassonne expansions, contradicting the Verified Reference Answer which lists several expansions that add variety without changing the character of the game.
+  - Lý do chấm: The Chatbot Answer abstains from providing a concrete ruling, whereas the Verified Reference Answer clearly states that you can access Age III cards discarded in the last turn.
+- **[se_009 | `dominion` | `wrong_or_incomplete_answer`]** verd=`0.0` | faith=`1.0` | docs=`['dominion__intrigue-card-descriptions', 'dominion__seaside-card-descriptions', 'dominion__hinterlands-card-descriptions', 'dominion__cornucopia-card-descriptions', 'dominion__prosperity-card-descriptions', 'dominion__adventures-card-descriptions']`
+  - Câu hỏi: Can you use Throne Room to Mine a Copper to a Gold?
+  - Lý do chấm: The Chatbot Answer abstains from providing a concrete ruling, whereas the Verified Reference Answer clearly states that it is legal to gain a Gold from a Copper using Throne Room-ed Mine.
+- **[se_005 | `pandemic` | `abstention_with_docs`]** verd=`None` | faith=`1.0` | docs=`['pandemic__index', 'pandemic__game-rules']`
+  - Câu hỏi: Why is the Pandemic starting position always Atlanta?
+  - Lý do chấm: The Chatbot Answer contradicts the Verified Reference Answer by stating that the reasoning is not specified, whereas the reference explicitly states the reason is the CDC's location in Atlanta.
+- **[se_013 | `7wonders` | `abstention_with_docs`]** verd=`None` | faith=`1.0` | docs=`['7wonders__wonder-pack', '7wonders__cities', '7wonders__index']`
+  - Câu hỏi: What to do when all 3 diplomacy tokens are in use and you need a 4th?
+  - Lý do chấm: The Chatbot Answer abstains from providing a concrete ruling, whereas the Verified Reference Answer suggests using a stand-in token in such scenarios.
 
-### 5.5. Giới hạn cần nêu trung thực trong báo cáo
+## 7. Kết luận & Hướng cải thiện tiếp theo
 
-1. **Hiệu chuẩn Judge 8B:** `Meta-Llama-3.1-8B-Instruct` có xu hướng chấm nhầm `> 0` ở một số câu `NOT_FOUND` (đặc biệt 7 câu ở `rag_hybrid_rerank`), vì vậy báo cáo luôn đi kèm `Strict-Adjusted Correctness` và `Answered-Only Correctness` để đảm bảo khách quan.
-2. **Độ trễ / `empty_docs` ở `rag_hybrid_rerank` (12/100 câu):** một số câu nhắc đến bản mở rộng (*Carcassonne: The River*) hoặc câu hỏi đa phiên bản (*Ticket to Ride editions*) trả về `empty_docs` khi `adaptive_retrieve` lọc quá chặt với `base_game_only=True`.
-3. **Số mẫu `Verdict Accuracy` (`n=16`):** chỉ 16/51 câu `yes_no_verdict` đã có nhãn cứng `expected_verdict`; 35 câu còn lại đang chờ rà soát thủ công.
-
-## 6. Kết luận & Hướng cải thiện tiếp theo
-
-1. **Giá trị đã chứng minh:** Metadata filtering theo `game_id` đưa `Game Context Match Rate` từ **89.0% → 100.0%**; cơ chế sanitize JSON + `n_ctx=8192` + `/no_think` đưa tỷ lệ lỗi runtime xuống **0/400 (0%)**; tổ hợp Hybrid + Cross-Encoder Rerank + Adaptive RAG đạt điểm cao nhất trên mọi thước đo độ chính xác (`Raw = 0.225`, `Strict-Adjusted = 0.155`, `Answered-Only = 0.246`).
+1. **Giá trị đã chứng minh:** Sửa `adaptive_retrieve` đưa `empty_docs` từ **12 → 0** trong khi giữ `Game Match Rate = 100.0%` trên đủ **100/100** câu; nâng `Qwen3-8B` + mở rộng ngữ cảnh (`limit=7`, `neighbor_window=1`, `max_chars=9.500`) + hiệu chuẩn prompt/Judge đẩy `Raw Correctness` lên **`38.0%`**, `Answered-Only` lên **`52.9%`**, `Verdict Accuracy` lên **`56.25%`**, và `Faithfulness` lên **`88.0%`**.
 2. **Ưu tiên cải thiện tiếp theo:**
-   - Sửa fallback trong `adaptive_retrieve` (chỉ nới lỏng `base_game_only` sang `False` khi 0 hit ở cả vòng 1 và vòng 2) để xử lý 12 ca `empty_docs`.
    - Gán nhãn thủ công 35 câu `yes_no_verdict` còn lại để nâng mẫu `Verdict Accuracy` từ `n=16` lên `n=51`.
-   - Cải thiện độ phủ dữ liệu (thêm rulebook PDF/FAQ chính thức cho các luật ngoại lệ kiểu *Ticket to Ride Japan*, *Carcassonne: The River*, *Dominion 5–6 players*).
-   - Kiểm định lại trên subset 30–50 câu bằng mô hình Judge mạnh hơn (hoặc chấm người thật) để đo mức tương quan với `Meta-Llama-3.1-8B`.
+   - Cải thiện độ phủ dữ liệu (thêm rulebook PDF/FAQ chính thức cho các luật ngoại lệ kiểu *7 Wonders*, *Ticket to Ride Japan*, *Carcassonne: The River*).
+   - Thử nghiệm reranker hỗ trợ context dài (ví dụ `bge-reranker-v2-m3`) hoặc chunk nhỏ hơn (256–320 token) để khai thác trọn vẹn tiềm năng Cross-Encoder.

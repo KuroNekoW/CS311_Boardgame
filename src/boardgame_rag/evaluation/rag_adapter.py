@@ -21,13 +21,14 @@ def _safe_classify(question: str) -> Any:
 
 def make_rag_chatbot_fn(
     *,
-    limit: int = 5,
+    limit: int = 7,
     dense_only: bool = False,
     rerank: bool = True,
     language: str = "en",
     use_rewrite: bool = False,
     base_game_only: bool = False,
     use_game_filter: bool = True,
+    use_adaptive: bool = False,
     retriever: Any = None,
     assembler: Any = None,
     answer_adapter: Any = None,
@@ -84,17 +85,47 @@ def make_rag_chatbot_fn(
             answer_question = rewrite.normalized_query
             keyword_query = " ".join(rewrite.preserved_terms) if rewrite.preserved_terms else None
 
-        hits = state["retriever"].retrieve(
-            search_query,
-            limit=limit,
-            game_id=active_game_id,
-            edition_id=edition_id,
-            expansion_id=expansion_id,
-            keyword_query=keyword_query,
-            dense_only=dense_only,
-            rerank=rerank,
-            base_game_only=base_game_only,
-        )
+        relaxed_filters = False
+        if use_adaptive and not dense_only:
+            from ..retrieval import adaptive_retrieve
+
+            hits, adaptive_meta = adaptive_retrieve(
+                state["retriever"],
+                search_query,
+                limit=limit,
+                game_id=active_game_id,
+                edition_id=edition_id,
+                expansion_id=expansion_id,
+                keyword_query=keyword_query or "",
+                rerank=rerank,
+                base_game_only=base_game_only,
+            )
+            relaxed_filters = bool(adaptive_meta.get("relaxed_filters"))
+        else:
+            hits = state["retriever"].retrieve(
+                search_query,
+                limit=limit,
+                game_id=active_game_id,
+                edition_id=edition_id,
+                expansion_id=expansion_id,
+                keyword_query=keyword_query,
+                dense_only=dense_only,
+                rerank=rerank,
+                base_game_only=base_game_only,
+            )
+            if not hits and (edition_id or expansion_id or base_game_only):
+                relaxed_filters = True
+                hits = state["retriever"].retrieve(
+                    search_query,
+                    limit=limit,
+                    game_id=active_game_id,
+                    edition_id=None,
+                    expansion_id=None,
+                    keyword_query=keyword_query,
+                    dense_only=dense_only,
+                    rerank=rerank,
+                    base_game_only=False,
+                )
 
         if not hits:
             return {
@@ -109,12 +140,22 @@ def make_rag_chatbot_fn(
         context = state["assembler"].build(
             hits,
             game_id=active_game_id,
-            edition_id=edition_id,
-            expansion_id=expansion_id,
-            base_game_only=base_game_only,
+            edition_id=None if relaxed_filters else edition_id,
+            expansion_id=None if relaxed_filters else expansion_id,
+            base_game_only=False if relaxed_filters else base_game_only,
         )
 
         context_text = str(context.get("context_text") or "").strip()
+        if not context_text and (edition_id or expansion_id or base_game_only):
+            context = state["assembler"].build(
+                hits,
+                game_id=active_game_id,
+                edition_id=None,
+                expansion_id=None,
+                base_game_only=False,
+            )
+            context_text = str(context.get("context_text") or "").strip()
+
         if not context_text:
             return {
                 "answer": "The retrieved sources do not contain enough information to answer reliably.",
@@ -143,10 +184,21 @@ def make_rag_chatbot_fn(
                 if did and did not in doc_ids:
                     doc_ids.append(did)
 
+        included_cids = list(context.get("included_chunk_ids") or [])
         hits_by_chunk_id = {h.get("chunk_id"): h for h in hits if h.get("chunk_id")}
+        store_by_chunk_id: dict[str, dict[str, Any]] = {}
+        chunk_store = getattr(state["assembler"], "chunk_store", None)
+        if included_cids and chunk_store is not None and hasattr(chunk_store, "get_many"):
+            try:
+                for rec in chunk_store.get_many(included_cids):
+                    if rec.get("chunk_id"):
+                        store_by_chunk_id[rec["chunk_id"]] = rec
+            except Exception:
+                store_by_chunk_id = {}
+
         contexts: list[str] = []
-        for cid in context.get("included_chunk_ids", []):
-            chunk = hits_by_chunk_id.get(cid)
+        for cid in included_cids:
+            chunk = store_by_chunk_id.get(cid) or hits_by_chunk_id.get(cid)
             if chunk and chunk.get("text"):
                 contexts.append(str(chunk["text"]).strip())
         if not contexts:

@@ -4,6 +4,7 @@ Keep project-wide tunable values here. Feature-specific dataclasses may
 validate these defaults, while CLI arguments can override them per run.
 """
 
+import os
 from pathlib import Path
 
 
@@ -40,8 +41,8 @@ RERANKER_DEVICE = None  # Use CUDA when available, otherwise CPU.
 ADAPTIVE_RAG_ENABLED = True
 ADAPTIVE_RERANK_SCORE_THRESHOLD = 0.0
 ADAPTIVE_FALLBACK_MAX_SUBQUERIES = 2
-CONTEXT_MAX_CHARS = 7_000
-CONTEXT_NEIGHBOR_WINDOW = 0
+CONTEXT_MAX_CHARS = 9_500
+CONTEXT_NEIGHBOR_WINDOW = 1
 CONTEXT_NEIGHBOR_SCORE_FACTOR = 0.7
 # "edges" places the strongest chunk first and the 2nd strongest last to reduce
 # lost-in-the-middle effects on small local LLMs; "relevance" keeps strict desc order.
@@ -61,13 +62,15 @@ QUERY_GAME_MATCH_MIN_CHARS = 3
 # Local GGUF query rewriting through llama-cpp-python. GPU offload is detected
 # by the adapter; CPU-only installs remain supported.
 QUERY_REWRITE_ENABLED = True
-QUERY_REWRITE_MODEL_PATH = PROJECT_ROOT / "models" / "Qwen3-4B-Q4_K_M.gguf"
+QUERY_REWRITE_MODEL_PATH = Path(
+    os.getenv("BOARDGAME_LLM_MODEL_PATH", str(PROJECT_ROOT / "models" / "Qwen3-8B-Q4_K_M.gguf"))
+)
 QUERY_REWRITE_MODEL = QUERY_REWRITE_MODEL_PATH.name
-QUERY_REWRITE_CONTEXT_SIZE = 4096
-QUERY_REWRITE_GPU_LAYERS = -1  # Offload all layers; Qwen3-4B Q4_K_M (~2.5 GB) fits easily on 8 GB GPUs.
+QUERY_REWRITE_CONTEXT_SIZE = 8192
+QUERY_REWRITE_GPU_LAYERS = -1  # Offload all layers; Qwen3-8B Q4_K_M (~5.0 GB) fits on 8 GB+ GPUs.
 QUERY_REWRITE_MAX_OUTPUT_TOKENS = 256
 QUERY_REWRITE_TEMPERATURE = 0.0
-ANSWER_GENERATION_MAX_OUTPUT_TOKENS = 768
+ANSWER_GENERATION_MAX_OUTPUT_TOKENS = 1024
 ANSWER_GENERATION_TEMPERATURE = 0.1
 
 # English dense retrieval with a quality/speed balance. Embed English corpus

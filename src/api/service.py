@@ -302,12 +302,13 @@ class BoardGameRAGService:
             {"step": "context", "status": "running", "label": "Khử trùng lặp & dựng context"},
         )
         t2 = time.perf_counter()
+        relaxed = bool(adaptive_meta.get("relaxed_filters"))
         context = self._get_assembler().build(
             hits,
             game_id=game_id,
-            edition_id=edition_id,
-            expansion_id=expansion_id,
-            base_game_only=not expansion_id,
+            edition_id=None if relaxed else edition_id,
+            expansion_id=None if relaxed else expansion_id,
+            base_game_only=False if relaxed else (not expansion_id),
         )
         timings_ms["context_ms"] = round((time.perf_counter() - t2) * 1000, 1)
         yield (

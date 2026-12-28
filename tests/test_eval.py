@@ -353,3 +353,117 @@ def test_rag_adapter_integration_and_empty_hits() -> None:
     assert empty_out["verdict"] == "NOT_FOUND"
     assert empty_out["status"] == "insufficient_evidence"
     assert empty_out["retrieved_doc_ids"] == []
+
+
+def test_adaptive_retrieve_empty_multistep_relaxes_filters() -> None:
+    from boardgame_rag.retrieval import adaptive_retrieve
+
+    class FakeRetriever:
+        def __init__(self, handler):
+            self._handler = handler
+            self.calls: list[dict] = []
+
+        def retrieve(self, query: str, **kwargs):
+            self.calls.append({"query": query, **kwargs})
+            return self._handler(query, kwargs)
+
+    # Empty round-1 + multi-step question must prioritize relaxing sub-filters.
+    def _empty_then_ok(query: str, kw: dict):
+        del query
+        if kw.get("base_game_only"):
+            return []
+        return [{"chunk_id": "catan__c1", "text": "Wheat rule", "rerank_score": 1.1, "retrieval_score": 0.9}]
+
+    r1 = FakeRetriever(_empty_then_ok)
+    hits1, meta1 = adaptive_retrieve(
+        r1,
+        "Which of the 5 resources in Settlers of Catan is most important? Why do players trade it?",
+        limit=7,
+        game_id="catan",
+        edition_id="2020",
+        expansion_id="ck",
+        rerank=True,
+        base_game_only=True,
+    )
+    assert len(hits1) == 1
+    assert meta1["reason"] == "no_hits"
+    assert meta1["relaxed_filters"] is True
+    assert r1.calls[-1]["base_game_only"] is False
+    assert r1.calls[-1]["edition_id"] is None
+    assert r1.calls[-1]["expansion_id"] is None
+
+    # Low rerank with non-empty round-1 must preserve base_game_only=True.
+    r2 = FakeRetriever(
+        lambda q, kw: [{"chunk_id": "g__base", "text": "base hit", "rerank_score": -0.5, "retrieval_score": 0.4}]
+    )
+    _, meta2 = adaptive_retrieve(
+        r2,
+        "How does scoring work?",
+        limit=7,
+        game_id="catan",
+        rerank=True,
+        base_game_only=True,
+    )
+    assert meta2["reason"] == "low_rerank_score"
+    assert meta2["relaxed_filters"] is False
+    assert r2.calls[-1]["base_game_only"] is True
+
+
+def test_generate_answer_language_prompts_and_citation_sanitization() -> None:
+    import re
+    from boardgame_rag.generation.generator import (
+        ANSWER_SYSTEM_PROMPT,
+        ANSWER_SYSTEM_PROMPT_EN,
+        generate_answer,
+        get_answer_system_prompt,
+    )
+
+    vi_diacritics = re.compile(r"[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]", re.I)
+    assert get_answer_system_prompt("en") == ANSWER_SYSTEM_PROMPT_EN
+    assert get_answer_system_prompt("vi") == ANSWER_SYSTEM_PROMPT
+    assert not vi_diacritics.search(ANSWER_SYSTEM_PROMPT_EN)
+    assert "Few-Shot Exemplars" in ANSWER_SYSTEM_PROMPT
+
+    captured: dict = {}
+
+    class StubAdapter:
+        def generate(self, **kwargs):
+            captured.update(kwargs)
+            return (
+                "<think>internal reasoning</think>\n```json\n"
+                + json.dumps(
+                    {
+                        "status": "answered",
+                        "answer_basis": "direct_rule",
+                        "answer": "No, you cannot stack Draw Two [S1].",
+                        "claims": ["Cannot stack Draw Two [S1]."],
+                        "citations": ["S1", "S9"],
+                        "caveats": [],
+                        "clarification_question": None,
+                    }
+                )
+                + "\n```"
+            )
+
+    res = generate_answer(
+        "Can I stack Draw Two?",
+        {"context_text": "[S1] Base rules forbid stacking.", "sources": [{"source_id": "S1"}], "warnings": []},
+        StubAdapter(),
+        language="en",
+    )
+    assert captured["system_prompt"] == ANSWER_SYSTEM_PROMPT_EN
+    assert res.citations == ["S1"]
+    assert any("S9" in c for c in res.caveats)
+
+
+def test_calibrated_judge_prompt_rubric() -> None:
+    from boardgame_rag.evaluation.metrics import build_correctness_judge_prompt
+
+    prompt = build_correctness_judge_prompt(
+        "Do you lose points for uncompleted tickets?",
+        "Yes, you subtract uncompleted tickets.",
+        "The retrieved sources do not contain enough information.",
+        "Ticket to Ride",
+    )
+    assert "refuses/abstains" in prompt
+    assert "Do NOT collapse partially correct answers down to 0.0" in prompt

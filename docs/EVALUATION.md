@@ -48,18 +48,30 @@ Sau khi đã chạy Qdrant (`docker compose up -d qdrant`), index chunks (`scrip
 
 > **Lưu ý về `--judge`:** Hỗ trợ `--judge gemini` (cần `GEMINI_API_KEY`), `--judge openai` (cần `OPENAI_API_KEY`), `--judge local` (chạy trực tiếp bằng GGUF local không cần API ngoài), hoặc `--judge mock` để test nhanh pipeline.
 
-## 5. Kết quả thực nghiệm & Ablation Study
+## 5. Kết quả thực nghiệm & Ablation Study (v2)
 
-Đã hoàn tất chạy trọn bộ **4 cấu hình × 100 câu hỏi Golden Eval** trên **2× Tesla T4 (15 GB VRAM/GPU)** với Cross-Family Local GPU Judge **`Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf`** (GPU 1) chấm cho Chatbot **`Qwen3-4B-Q4_K_M.gguf`** (GPU 0, `n_ctx=8192`, `/no_think`, JSON/citation sanitization), đạt **0/400 lỗi runtime**:
+Đã hoàn tất chạy trọn bộ **4 cấu hình × 100 câu hỏi Golden Eval** phiên bản **v2** trên **2× Tesla T4 (15 GB VRAM/GPU)** với Chatbot **`Qwen3-8B-Q4_K_M.gguf`** (`n_ctx=8192`, `limit=7`, `neighbor_window=1`, `max_chars=9_500`, `/no_think`, prompt song ngữ EN/VI, lọc citation an toàn) và Cross-Family GPU Judge **`phi-4-Q4_K_M.gguf`** (`14B`, hiệu chuẩn `NOT_FOUND=0.0` & rõ mức `0.5`), đạt **0/400 lỗi runtime** và **0/400 `empty_docs`**:
 
-| Cấu hình | Raw Corr | Strict-Adj (`NOT_FOUND=0`) | Answered-Only Corr | Verdict Acc (`n=16`) | Faithfulness | Game Match | Errors |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `rag_dense_nofilter` | `0.150` | `0.140` | `0.192` (`n=73`) | `0.438` | `0.475` | `0.890` | `0` |
-| `rag_dense_filtered` | `0.130` | `0.110` | `0.153` (`n=72`) | `0.438` | **`0.550`** | **`1.000`** | `0` |
-| `rag_hybrid` | `0.115` | `0.100` | `0.141` (`n=71`) | `0.312` | `0.495` | **`1.000`** | `0` |
-| **`rag_hybrid_rerank`** | **`0.225`** | **`0.155`** | **`0.246`** (`n=63`) | `0.438` | `0.545` (`n=88`) | **`1.000`** (`n=88`) | **`0`** |
+| Cấu hình | N | Raw Corr | Strict-Adj (`NOT_FOUND=0`) | Answered-Only | Verdict Acc (`n=16`) | Faithfulness | Game Match | `empty_docs` | Errors |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `rag_dense_nofilter` | 100 | `35.0%` | `35.0%` | `48.6%` (`n=72`) | `56.25%` | `85.0%` | `85.0%` | `0` | `0` |
+| `rag_dense_filtered` | 100 | `33.0%` | `33.0%` | `47.8%` (`n=69`) | `56.25%` | `82.5%` | **`100.0%`** | `0` | `0` |
+| **`rag_hybrid` (Best)** | **100** | **`38.0%`** | **`37.0%`** | **`52.9%` (`n=70`)** | **`56.25%`** | **`88.0%`** | **`100.0%`** | **`0`** | **`0`** |
+| `rag_hybrid_rerank` | 100 | `30.0%` | `29.5%` | `46.8%` (`n=63`) | `56.25%` | `84.0%` | **`100.0%`** | `0` | `0` |
 
-Xem phân tích chi tiết (hiệu chuẩn Judge, phân tích theo `question_type`, bảng 12 boardgame, *Error Analysis* & hướng cải thiện) và tài nguyên tái lập:
+### Tiến bộ từ v1 → v2 (cấu hình tốt nhất)
+
+| Chỉ số | v1 (`Qwen3-4B` + `Llama-3.1-8B`) | v2 (`Qwen3-8B` + `Phi-4 14B`) | Thay đổi |
+| :--- | :---: | :---: | :---: |
+| **Raw Answer Correctness** | `22.5%` | **`38.0%`** | **+15.5%** |
+| **Strict-Adjusted (`NOT_FOUND=0`)** | `15.5%` | **`37.0%`** | **+21.5%** |
+| **Answered-Only Correctness** | `24.6%` | **`52.9%`** | **+28.3%** |
+| **Verdict Accuracy (`n=16`)** | `43.75%` | **`56.25%`** | **+12.5%** |
+| **Faithfulness** | `54.5%` | **`88.0%`** | **+33.5%** |
+| **`empty_docs`** | `12` | **`0`** | **-12** |
+
+Xem phân tích chi tiết (bảng 12 boardgame, *Error Analysis* & lý do `rag_hybrid` vượt `rag_hybrid_rerank`) cùng minh chứng raw đầy đủ:
 - **Báo cáo đầy đủ:** [`docs/EVAL_REPORT.md`](EVAL_REPORT.md)
-- **Dữ liệu tổng hợp gọn (100 câu × 4 cấu hình):** [`data/eval/eval_consolidated.json`](../data/eval/eval_consolidated.json)
+- **Dữ liệu tổng hợp gọn (100 câu × 4 cấu hình + so sánh v1 vs v2):** [`data/eval/eval_consolidated.json`](../data/eval/eval_consolidated.json)
+- **Minh chứng raw Kaggle v2 (6 file: 4 cấu hình JSON, smoke test 5 câu, `ablation_report.md` gốc):** [`data/eval/kaggle_v2_results/`](../data/eval/kaggle_v2_results/)
 - **Script tổng hợp lại từ zip kết quả:** [`scripts/consolidate_eval_results.py`](../scripts/consolidate_eval_results.py)
